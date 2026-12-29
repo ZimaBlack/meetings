@@ -119,8 +119,8 @@ function enlaceCalendario(inicio, nombre) {
   return `https://calendar.google.com/calendar/render?${p}`;
 }
 
-// Lo elegido en "¿Qué le gustaría ver?" va al principio del mensaje, en una línea que el panel reconoce.
-const PREFIJO_INTERES = 'Le interesa: ';
+// Lo elegido en "¿Qué tipo de servicio busca?" va al principio del mensaje, en una línea que el panel reconoce.
+const PREFIJO_INTERES = 'Busca: ';
 function armarMensaje(texto) {
   const elegidas = [...document.querySelectorAll('#interes .opcion[aria-pressed="true"]')].map((b) => b.textContent.trim());
   const partes = [];

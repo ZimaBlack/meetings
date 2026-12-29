@@ -91,9 +91,9 @@ function tarjeta(r) {
   }
   t.append(contacto);
   if (r.mensaje) {
-    // Si el mensaje empieza con "Le interesa: …", las opciones elegidas se muestran como pastillas
+    // Si el mensaje empieza con "Busca: …", los servicios elegidos se muestran como pastillas
     let texto = r.mensaje;
-    const m = texto.match(/^Le interesa: ([^\n]*)(?:\n+|$)/);
+    const m = texto.match(/^(?:Busca|Le interesa): ([^\n]*)(?:\n+|$)/);
     if (m) {
       const fila = el('div', { className: 'reserva__interes' });
       m[1].split(',').map((x) => x.trim()).filter(Boolean).forEach((x) => fila.append(el('span', { className: 'chip', textContent: x })));
