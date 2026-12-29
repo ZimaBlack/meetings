@@ -108,7 +108,7 @@ async function guardarNueva(ev) {
 
 async function mostrarPanel() {
   mostrar('#panel');
-  await Promise.all([cargarReservas(), cargarBloqueos()]);
+  await Promise.all([cargarReservas(), cargarBloqueos(), cargarAltas()]);
 }
 
 async function entrar(ev) {
@@ -208,6 +208,73 @@ async function cargarReservas() {
   } catch (e) {
     lista.replaceChildren();
     if (e.codigo !== 'sin_sesion') avisar('#aviso-panel', 'No pude cargar las reuniones.');
+  }
+}
+
+// ─── Clientes de Turnos (altas) ───────────────────────────────────────────────
+const PLANES = { esencial: 'Esencial', estilo: 'Estilo', full: 'Full' };
+const MEDIOS = { tarjeta: 'tarjeta o débito', cuotas: 'cuotas', efectivo: 'efectivo', transferencia: 'transferencia' };
+const ESTADOS_ALTA = { pendiente_pago: 'Falta pagar', pagada: 'Pagada', activa: 'Activa', cancelada: 'Cancelada' };
+const COLOR_ALTA = { pendiente_pago: 'pendiente', pagada: 'confirmada', activa: 'hecha', cancelada: 'cancelada' };
+
+function tarjetaAlta(a) {
+  const vencida = a.estado === 'pendiente_pago' && new Date(a.vence) < new Date();
+  const cab = el('div', { className: 'reserva__cab' },
+    el('span', { className: 'reserva__nombre', textContent: a.salon }),
+    el('span', { className: `chip reserva__estado estado--${COLOR_ALTA[a.estado]}`, textContent: vencida ? 'Plazo vencido' : ESTADOS_ALTA[a.estado] }));
+  const t = el('article', { className: `reserva reserva--${COLOR_ALTA[a.estado]}` }, cab);
+  t.append(el('p', { className: 'reserva__dato', textContent: `${a.nombre} · plan ${PLANES[a.plan] || a.plan} · ${a.meses} meses · paga ${MEDIOS[a.medio] || a.medio}` }));
+  if (a.estado === 'pendiente_pago') {
+    const vence = new Date(a.vence);
+    t.append(el('p', { className: 'reserva__dato', textContent: `Vence ${fmtDia.format(vence)} a las ${horaLocal(vence)} h${a.recordada ? ' · recordatorio enviado' : ''}` }));
+  }
+  const contacto = el('p', { className: 'reserva__dato' });
+  contacto.append(el('a', { href: `mailto:${encodeURIComponent(a.correo).replace('%40', '@')}`, textContent: a.correo }));
+  if (a.telefono) {
+    contacto.append(' · ');
+    const wa = telefonoWa(a.telefono);
+    contacto.append(wa ? el('a', { href: wa, target: '_blank', rel: 'noopener noreferrer', textContent: `WhatsApp ${a.telefono}` }) : a.telefono);
+  }
+  t.append(contacto);
+  if (a.enlace) t.append(el('p', { className: 'reserva__dato' }, el('a', { href: a.enlace, target: '_blank', rel: 'noopener noreferrer', textContent: a.enlace })));
+
+  const acc = el('div', { className: 'reserva__acc' });
+  const cambiar = async (b, nuevo, enlace) => {
+    b.disabled = true; avisar('#aviso-altas', '');
+    try { await llamar('turnos_admin_estado', { p_id: a.id, p_estado: nuevo, p_enlace: enlace || null }); await cargarAltas(); }
+    catch (e) { if (e.codigo !== 'sin_sesion') avisar('#aviso-altas', e.codigo === 'datos_invalidos' ? 'Revisá el link: tiene que empezar con https://' : 'No se pudo cambiar el estado.'); b.disabled = false; }
+  };
+  const boton = (texto, alHacer) => { const b = el('button', { type: 'button', className: 'btn btn--chico', textContent: texto }); b.addEventListener('click', () => alHacer(b)); return b; };
+  if (a.estado === 'pendiente_pago') {
+    acc.append(boton('Marcar pagada', (b) => { if (confirm(`¿Confirmás que ${a.salon} pagó la puesta en marcha? Le llega el correo de pago recibido.`)) cambiar(b, 'pagada'); }));
+  }
+  if (a.estado === 'pagada') {
+    const campo = el('input', { type: 'url', placeholder: 'https://… (la página del salón)', maxLength: 300, className: 'alta__enlace' });
+    campo.setAttribute('aria-label', `Link de la página de ${a.salon}`);
+    acc.append(campo, boton('Activar', (b) => {
+      const v = campo.value.trim();
+      if (!/^https:\/\//.test(v)) { avisar('#aviso-altas', 'Pegá el link de la página del salón (empieza con https://).'); campo.focus(); return; }
+      if (confirm(`¿Activar ${a.salon}? Le llega el correo de página lista con ese link.`)) cambiar(b, 'activa', v);
+    }));
+  }
+  if (a.estado === 'pendiente_pago' || a.estado === 'pagada') {
+    acc.append(boton('Cancelar alta', (b) => { if (confirm(`¿Cancelar el alta de ${a.salon}? Al cliente no le llega nada; a Zima Black, un aviso.`)) cambiar(b, 'cancelada'); }));
+  }
+  if (acc.childNodes.length) t.append(acc);
+  return t;
+}
+
+async function cargarAltas() {
+  const caja = $('#altas');
+  caja.replaceChildren(el('p', { className: 'cargando', textContent: 'Cargando clientes' }));
+  try {
+    const filas = await llamar('turnos_admin_altas');
+    caja.replaceChildren();
+    if (!filas.length) { caja.append(el('p', { className: 'vacio', textContent: 'Todavía no hay altas.' })); return; }
+    filas.forEach((a) => caja.append(tarjetaAlta(a)));
+  } catch (e) {
+    caja.replaceChildren();
+    if (e.codigo !== 'sin_sesion') avisar('#aviso-altas', 'No pude cargar los clientes. ¿Corriste supabase/clientes.sql?');
   }
 }
 

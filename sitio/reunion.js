@@ -151,7 +151,7 @@ async function enviar(ev) {
     });
     const largo = fmtLargo.format(estado.hora);
     $('#listo-texto').textContent = `Quedó para el ${largo}, a las ${horaLocal(estado.hora)} h (hora de Mendoza).`;
-    $('#listo-nota').textContent = `Le escribimos a ${v('correo')} para confirmarla. Gracias por su interés.`;
+    $('#listo-nota').textContent = `Le enviamos la confirmación y el enlace de la videollamada a ${v('correo')}. Si no la ve, revise la carpeta de spam.`;
     $('#calendario').href = enlaceCalendario(estado.hora, v('nombre'));
     $('#reservar').hidden = true;
     const listo = $('#listo');

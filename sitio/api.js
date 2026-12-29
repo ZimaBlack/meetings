@@ -49,6 +49,10 @@ export { ZONA, DURACION_MIN };
 // ─── Modo demostración (?demo): datos inventados, sin conexión ────────────────
 const demoReservas = [];
 const demoBloqueos = [];
+const demoAltas = [
+  { id: 'alta-1', nombre: 'Lucía Ferreyra', salon: 'Estudio Ferreyra', correo: 'lucia@ejemplo.com', telefono: '+54 9 261 555 0101', plan: 'estilo', meses: 12, medio: 'cuotas', estado: 'pendiente_pago', vence: new Date(Date.now() + 50 * 3600e3).toISOString(), enlace: null, recordada: null, creada: new Date().toISOString() },
+  { id: 'alta-2', nombre: 'Martín Gil', salon: 'Barbería del Centro', correo: 'martin@ejemplo.com', telefono: null, plan: 'esencial', meses: 6, medio: 'tarjeta', estado: 'pagada', vence: new Date().toISOString(), enlace: null, recordada: null, creada: new Date().toISOString() },
+];
 function demoLibres(desde, hasta) {
   const libres = [];
   const minimo = Date.now() + 3 * 3600e3;
@@ -101,6 +105,8 @@ async function demoRpc(nombre, a) {
     case 'reunion_admin_bloqueos': return demoBloqueos.map((b) => ({ id: b.id, desde: new Date(`${b.dia}T00:00:00-03:00`).toISOString(), hasta: new Date(`${sumarDias(b.dia, 1)}T00:00:00-03:00`).toISOString(), motivo: b.motivo }));
     case 'reunion_admin_bloquear_dia': demoBloqueos.push({ id: demoBloqueos.length + 1, dia: a.p_dia, motivo: a.p_motivo }); return null;
     case 'reunion_admin_desbloquear': { const k = demoBloqueos.findIndex((b) => b.id === a.p_id); if (k >= 0) demoBloqueos.splice(k, 1); return null; }
+    case 'turnos_admin_altas': return demoAltas.filter((x) => x.estado !== 'cancelada');
+    case 'turnos_admin_estado': { const x = demoAltas.find((y) => y.id === a.p_id); if (x) { x.estado = a.p_estado; if (a.p_enlace) x.enlace = a.p_enlace; } return null; }
     default: throw new ErrorApi('error', 400);
   }
 }

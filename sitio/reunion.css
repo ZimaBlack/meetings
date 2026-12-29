@@ -167,3 +167,5 @@ button { background: none; border: 0; cursor: pointer; padding: 0; }
 @media (min-width: 720px) {
   .dias { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
 }
+
+.alta__enlace { flex: 1 1 16rem; min-width: 0; font: inherit; font-size: 16px; padding: .5rem .8rem; border: 1px solid var(--line2); border-radius: 999px; background: transparent; color: var(--fg); }
