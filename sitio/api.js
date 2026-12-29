@@ -71,9 +71,9 @@ function demoSemilla() {
   if (demoReservas.length) return;
   const base = hoyLocal();
   const ej = [
-    [1, '10:30', 'Lucía Ferreyra', 'Estudio Ferreyra', 'lucia@ejemplo.com', '+54 9 261 555 0101', 'Tenemos dos sillones y queremos dejar de agendar por WhatsApp.', 'confirmada'],
+    [1, '10:30', 'Lucía Ferreyra', 'Estudio Ferreyra', 'lucia@ejemplo.com', '+54 9 261 555 0101', 'Le interesa: Turnos, Landing\n\nTenemos dos sillones y queremos dejar de agendar por WhatsApp.', 'confirmada'],
     [1, '17:00', 'Martín Gil', 'Barbería del Centro', 'martin@ejemplo.com', '', '', 'pendiente'],
-    [3, '11:00', 'Sofía Rinaldi', 'Rinaldi Peluquería', 'sofia@ejemplo.com', '+54 9 261 555 0199', '¿Se puede cobrar seña?', 'pendiente'],
+    [3, '11:00', 'Sofía Rinaldi', 'Rinaldi Peluquería', 'sofia@ejemplo.com', '+54 9 261 555 0199', 'Le interesa: Tienda Online', 'pendiente'],
   ];
   let i = 0;
   for (const [d, h, nombre, negocio, correo, telefono, mensaje, estado] of ej) {

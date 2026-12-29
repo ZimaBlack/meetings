@@ -119,6 +119,16 @@ function enlaceCalendario(inicio, nombre) {
   return `https://calendar.google.com/calendar/render?${p}`;
 }
 
+// Lo elegido en "¿Qué le gustaría ver?" va al principio del mensaje, en una línea que el panel reconoce.
+const PREFIJO_INTERES = 'Le interesa: ';
+function armarMensaje(texto) {
+  const elegidas = [...document.querySelectorAll('#interes .opcion[aria-pressed="true"]')].map((b) => b.textContent.trim());
+  const partes = [];
+  if (elegidas.length) partes.push(PREFIJO_INTERES + elegidas.join(', '));
+  if (texto) partes.push(texto);
+  return partes.join('\n\n') || null;
+}
+
 async function enviar(ev) {
   ev.preventDefault();
   if (!estado.hora || estado.enviando) return;
@@ -137,7 +147,7 @@ async function enviar(ev) {
   try {
     await rpc('reunion_reservar', {
       p_inicio: estado.hora.toISOString(), p_nombre: v('nombre'), p_correo: v('correo'),
-      p_telefono: v('telefono') || null, p_negocio: v('negocio') || null, p_mensaje: v('mensaje') || null,
+      p_telefono: v('telefono') || null, p_negocio: v('negocio') || null, p_mensaje: armarMensaje(v('mensaje')),
     });
     const largo = fmtLargo.format(estado.hora);
     $('#listo-texto').textContent = `Quedó para el ${largo}, a las ${horaLocal(estado.hora)} h (hora de Mendoza).`;
@@ -164,6 +174,9 @@ if (!configurado) {
   avisar('#aviso-general', 'Las reservas todavía no están abiertas. Mientras tanto, puede escribirnos desde el portfolio.');
 } else {
   $('#form').addEventListener('submit', enviar);
+  for (const b of document.querySelectorAll('#interes .opcion')) {
+    b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')));
+  }
   cargar();
   // Si la pestaña queda abierta un rato, los horarios se refrescan al volver
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !$('#reservar').hidden) cargar(); });

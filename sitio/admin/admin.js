@@ -90,7 +90,18 @@ function tarjeta(r) {
     contacto.append(wa ? el('a', { href: wa, target: '_blank', rel: 'noopener noreferrer', textContent: `WhatsApp ${r.telefono}` }) : r.telefono);
   }
   t.append(contacto);
-  if (r.mensaje) t.append(el('p', { className: 'reserva__msg', textContent: r.mensaje }));
+  if (r.mensaje) {
+    // Si el mensaje empieza con "Le interesa: …", las opciones elegidas se muestran como pastillas
+    let texto = r.mensaje;
+    const m = texto.match(/^Le interesa: ([^\n]*)(?:\n+|$)/);
+    if (m) {
+      const fila = el('div', { className: 'reserva__interes' });
+      m[1].split(',').map((x) => x.trim()).filter(Boolean).forEach((x) => fila.append(el('span', { className: 'chip', textContent: x })));
+      t.append(fila);
+      texto = texto.slice(m[0].length);
+    }
+    if (texto.trim()) t.append(el('p', { className: 'reserva__msg', textContent: texto.trim() }));
+  }
 
   const acc = el('div', { className: 'reserva__acc' });
   const boton = (texto, nuevo) => {

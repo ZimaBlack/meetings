@@ -94,6 +94,13 @@ button { background: none; border: 0; cursor: pointer; padding: 0; }
 .campo input:focus, .campo textarea:focus { outline: none; border-bottom-color: var(--fg); }
 .campo input::placeholder, .campo textarea::placeholder { color: rgb(138 137 130 / .6); }
 .campo input:-webkit-autofill { -webkit-text-fill-color: var(--fg); -webkit-box-shadow: 0 0 0 40px var(--bg) inset; caret-color: var(--fg); }
+.campo .etiqueta { font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.campo .etiqueta em { font-style: normal; letter-spacing: .06em; text-transform: none; opacity: .8; }
+.opciones { display: flex; flex-wrap: wrap; gap: .55rem; padding-top: .45rem; }
+.opcion { padding: .65rem 1.15rem; border: 1px solid var(--line); border-radius: 999px; font-size: .95rem; letter-spacing: .02em; transition: border-color .4s var(--ease), background .4s var(--ease), color .4s var(--ease); }
+.opcion:hover { border-color: var(--fg); }
+.opcion[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.reserva__interes { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .2rem; }
 .trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 .resumen { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.2rem; padding-top: .4rem; }
