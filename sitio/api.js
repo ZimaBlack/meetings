@@ -23,13 +23,13 @@ export async function rpc(nombre, args = {}, token) {
   return datos;
 }
 
-export async function auth(ruta, cuerpo, token) {
+export async function auth(ruta, cuerpo, token, metodo = 'POST') {
   if (demo) return demoAuth(ruta, cuerpo);
   const headers = { apikey: SUPABASE_CLAVE, 'Content-Type': 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
   let res;
   try {
-    res = await fetch(`${SUPABASE_URL}/auth/v1/${ruta}`, { method: 'POST', headers, body: JSON.stringify(cuerpo || {}) });
+    res = await fetch(`${SUPABASE_URL}/auth/v1/${ruta}`, { method: metodo, headers, body: JSON.stringify(cuerpo || {}) });
   } catch { throw new ErrorApi('sin_conexion', 0); }
   const texto = await res.text();
   const datos = texto ? JSON.parse(texto) : null;

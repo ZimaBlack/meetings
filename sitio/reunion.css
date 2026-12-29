@@ -128,7 +128,7 @@ button { background: none; border: 0; cursor: pointer; padding: 0; }
 .listo { padding-block: clamp(3rem, 10vw, 6rem); display: grid; gap: 1.4rem; justify-items: start; }
 .listo__marca { width: 3.2rem; height: 3.2rem; border: 1px solid var(--fg); border-radius: 50%; display: grid; place-items: center; }
 .listo__marca svg { width: 1.4rem; height: 1.4rem; stroke: var(--fg); fill: none; stroke-width: 1.5; }
-.acciones { display: flex; flex-wrap: wrap; gap: .7rem; }
+.acciones { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1.4rem; }
 
 /* Pie */
 .pie { margin-top: 3rem; padding-block: 2rem 2.6rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; font-size: .8rem; color: var(--muted); }

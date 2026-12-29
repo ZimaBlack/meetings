@@ -37,13 +37,77 @@ async function llamar(nombre, args) {
 
 function avisar(id, texto) { const a = $(id); a.textContent = texto || ''; a.hidden = !texto; }
 
+function mostrar(id) {
+  for (const s of ['#acceso', '#olvido', '#nueva', '#panel']) $(s).hidden = s !== id;
+  $('#salir').hidden = id !== '#panel';
+}
+
 function mostrarAcceso(texto) {
-  $('#panel').hidden = true; $('#salir').hidden = true; $('#acceso').hidden = false;
+  mostrar('#acceso');
   avisar('#aviso-acceso', texto);
 }
 
+// ─── Olvidé mi contraseña ───────────────────────────────────────────────────
+// Supabase manda un correo con un enlace que vuelve a esta misma página con una sesión de recuperación.
+// El aviso es siempre el mismo, exista o no el correo, para no revelar quién tiene cuenta.
+const AVISO_OLVIDO = 'Si ese correo tiene acceso, en unos minutos te llega un enlace para crear una contraseña nueva. Revisá también la carpeta de spam.';
+
+async function pedirRecuperacion(ev) {
+  ev.preventDefault();
+  const correo = $('#correo-olvido').value.trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)) { avisar('#aviso-olvido', 'Revisá el correo.'); return; }
+  $('#enviar-olvido').disabled = true;
+  try {
+    const volver = location.origin + location.pathname;
+    await auth(`recover?redirect_to=${encodeURIComponent(volver)}`, { email: correo });
+    avisar('#aviso-olvido', AVISO_OLVIDO);
+  } catch (e) {
+    avisar('#aviso-olvido', e.codigo === 'sin_conexion' ? 'No pude conectar. Revisá la conexión.'
+      : e.estado === 429 ? 'Ya se pidieron varios enlaces. Esperá un rato y probá de nuevo.' : AVISO_OLVIDO);
+  } finally { $('#enviar-olvido').disabled = false; }
+}
+
+// Al volver desde el correo: los datos llegan después del # de la dirección. Se leen y se borran de la barra.
+function leerVueltaDeCorreo() {
+  const datos = new URLSearchParams(location.hash.slice(1));
+  const consulta = new URLSearchParams(location.search);
+  const error = datos.get('error_code') || datos.get('error') || consulta.get('error_code') || consulta.get('error');
+  if (!error && !datos.get('access_token')) return false;
+  history.replaceState(null, '', location.pathname + (demo ? '?demo' : ''));
+  if (error) { mostrarAcceso('El enlace venció o ya se usó. Pedí uno nuevo con «Olvidé mi contraseña».'); return true; }
+  if (datos.get('type') !== 'recovery') return false;
+  const expira = Number(datos.get('expires_at')) || Math.floor(Date.now() / 1000) + Number(datos.get('expires_in') || 3600);
+  sesion.guardar({ access_token: datos.get('access_token'), refresh_token: datos.get('refresh_token'), expires_at: expira });
+  mostrar('#nueva');
+  $('#clave-nueva').focus();
+  return true;
+}
+
+async function guardarNueva(ev) {
+  ev.preventDefault();
+  avisar('#aviso-nueva', '');
+  const clave = $('#clave-nueva').value, repetida = $('#clave-repetir').value;
+  if (clave.length < 8) { avisar('#aviso-nueva', 'Usá al menos 8 caracteres.'); return; }
+  if (clave !== repetida) { avisar('#aviso-nueva', 'Las dos contraseñas no coinciden.'); return; }
+  const t = await token();
+  if (!t) { mostrarAcceso('El enlace venció. Pedí uno nuevo con «Olvidé mi contraseña».'); return; }
+  $('#guardar-nueva').disabled = true;
+  try {
+    await auth('user', { password: clave }, t, 'PUT');
+    $('#clave-nueva').value = ''; $('#clave-repetir').value = '';
+    if (!(await llamar('reunion_es_admin'))) { sesion.borrar(); mostrarAcceso('La contraseña se cambió, pero esta cuenta no tiene acceso al panel.'); return; }
+    await mostrarPanel();
+  } catch (e) {
+    if (e.codigo === 'sin_sesion' || e.codigo === 'no_autorizado') return;
+    avisar('#aviso-nueva', e.codigo === 'same_password' ? 'Tiene que ser distinta de la anterior.'
+      : e.codigo === 'weak_password' ? 'Elegí una contraseña más segura.'
+      : e.estado === 401 || e.estado === 403 ? 'El enlace venció. Pedí uno nuevo con «Olvidé mi contraseña».'
+      : 'No se pudo guardar. Probá de nuevo.');
+  } finally { $('#guardar-nueva').disabled = false; }
+}
+
 async function mostrarPanel() {
-  $('#acceso').hidden = true; $('#panel').hidden = false; $('#salir').hidden = false;
+  mostrar('#panel');
   await Promise.all([cargarReservas(), cargarBloqueos()]);
 }
 
@@ -180,6 +244,10 @@ if (!configurado) {
   for (const b of document.querySelectorAll('[data-ver]')) {
     b.addEventListener('click', () => { ver = b.dataset.ver; document.querySelectorAll('[data-ver]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); cargarReservas(); });
   }
+  $('#ir-olvido').addEventListener('click', () => { $('#correo-olvido').value = $('#correo').value; avisar('#aviso-olvido', ''); mostrar('#olvido'); $('#correo-olvido').focus(); });
+  $('#volver-acceso').addEventListener('click', () => mostrarAcceso(''));
+  $('#form-olvido').addEventListener('submit', pedirRecuperacion);
+  $('#form-nueva').addEventListener('submit', guardarNueva);
   if (demo) { $('#correo').value = 'demo@ejemplo.com'; }
-  if (sesion.leer()) llamar('reunion_es_admin').then((ok) => (ok ? mostrarPanel() : mostrarAcceso('Esta cuenta no tiene acceso al panel.'))).catch(() => {});
+  if (!leerVueltaDeCorreo() && sesion.leer()) llamar('reunion_es_admin').then((ok) => (ok ? mostrarPanel() : mostrarAcceso('Esta cuenta no tiene acceso al panel.'))).catch(() => {});
 }

@@ -58,3 +58,15 @@ En **Table Editor**, elegí el esquema `reunion`:
 Supabase pausa los proyectos gratis que pasan una semana sin uso. El workflow
 `.github/workflows/mantener-supabase.yml` consulta los horarios cada 3 días para evitarlo.
 Si igual se pausa, en el panel de Supabase aparece **Resume project** y vuelve con todos los datos.
+
+## Olvidé mi contraseña
+
+El panel tiene «Olvidé mi contraseña». Para que el enlace del correo vuelva al panel, en Supabase:
+**Authentication → URL Configuration**
+
+- **Site URL**: `https://zimablack.github.io/meetings/`
+- **Redirect URLs**: agregar `https://zimablack.github.io/meetings/admin/`
+
+Con el correo que trae Supabase de fábrica, los avisos solo llegan a direcciones del equipo de la organización
+de Supabase y hay un límite de 2 por hora. Si tu usuario del panel usa otro correo, el enlace no llega:
+en ese caso, borrá el usuario en Authentication → Users y crealo de nuevo con una contraseña nueva.
