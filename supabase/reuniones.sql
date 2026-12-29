@@ -5,7 +5,7 @@
 -- perder reservas (solo recrea funciones y permisos).
 --
 -- Antes de correrlo: cambiá TU-CORREO@EJEMPLO.COM (más abajo) por el correo
--- con el que vas a entrar a /reunion/admin/.
+-- con el que vas a entrar al portal (/meetings/portal/).
 --
 -- Seguridad:
 --  · Las tablas viven en el esquema "reunion", que la API pública no expone.

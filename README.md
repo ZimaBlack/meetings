@@ -1,7 +1,7 @@
 # Meetings · reservar reuniones con ZMA BLK
 
 Página pública: https://zimablack.github.io/meetings/ (elegir día y horario, dejar datos).
-Panel privado: https://zimablack.github.io/meetings/admin/ (ver, confirmar, cancelar, bloquear días).
+Panel privado: https://zimablack.github.io/meetings/portal/ (ver, confirmar, cancelar, bloquear días).
 Datos: Supabase, plan gratis. La web sigue siendo estática en GitHub Pages.
 
 Horarios: lunes a viernes, 10 a 13 y 16 a 19 h (hora de Mendoza), reuniones de 30 minutos,
@@ -17,7 +17,7 @@ con al menos 3 horas de anticipación y hasta 30 días adelante.
 
 1. **Authentication → Sign In / Providers**: apagá **Allow new users to sign up**. Así nadie más puede crearse una cuenta.
 2. **Authentication → Users → Add user → Create new user**: tu correo y una contraseña, con **Auto Confirm User** marcado.
-   Es la que vas a usar en el panel (`/meetings/admin/`).
+   Es la que vas a usar en el panel (`/meetings/portal/`).
 
 ## 3. Crear las tablas y funciones
 
@@ -65,7 +65,7 @@ El panel tiene «Olvidé mi contraseña». Para que el enlace del correo vuelva 
 **Authentication → URL Configuration**
 
 - **Site URL**: `https://zimablack.github.io/meetings/`
-- **Redirect URLs**: agregar `https://zimablack.github.io/meetings/admin/`
+- **Redirect URLs**: agregar `https://zimablack.github.io/meetings/portal/`
 
 Con el correo que trae Supabase de fábrica, los avisos solo llegan a direcciones del equipo de la organización
 de Supabase y hay un límite de 2 por hora. Si tu usuario del panel usa otro correo, el enlace no llega:
