@@ -257,8 +257,11 @@ function tarjetaAlta(a) {
       if (confirm(`¿Activar ${a.salon}? Le llega el correo de página lista con ese link.`)) cambiar(b, 'activa', v);
     }));
   }
-  if (a.estado === 'pendiente_pago' || a.estado === 'pagada') {
-    acc.append(boton('Cancelar alta', (b) => { if (confirm(`¿Cancelar el alta de ${a.salon}? Al cliente no le llega nada; a Zima Black, un aviso.`)) cambiar(b, 'cancelada'); }));
+  if (a.estado !== 'cancelada') {
+    const aviso = a.estado === 'activa'
+      ? `¿Dar de baja a ${a.salon}? Deja de figurar como activo. Al cliente no le llega ningún correo y a Zima Black, un aviso. La suscripción de Mercado Pago y su página no se tocan: eso se hace aparte.`
+      : `¿Cancelar el alta de ${a.salon}? Se frena el recordatorio de pago. Al cliente no le llega ningún correo y a Zima Black, un aviso.`;
+    acc.append(boton(a.estado === 'activa' ? 'Dar de baja' : 'Cancelar alta', (b) => { if (confirm(aviso)) cambiar(b, 'cancelada'); }));
   }
   if (acc.childNodes.length) t.append(acc);
   return t;
