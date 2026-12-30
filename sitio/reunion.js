@@ -177,6 +177,9 @@ if (!configurado) {
   for (const b of document.querySelectorAll('#interes .opcion')) {
     b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')));
   }
+  // Si llega desde una landing con ?busca=Turnos, ese servicio ya viene marcado
+  const busca = (new URLSearchParams(location.search).get('busca') || '').trim().toLowerCase();
+  for (const b of document.querySelectorAll('#interes .opcion')) if (busca && b.textContent.trim().toLowerCase() === busca) b.setAttribute('aria-pressed', 'true');
   cargar();
   // Si la pestaña queda abierta un rato, los horarios se refrescan al volver
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !$('#reservar').hidden) cargar(); });
