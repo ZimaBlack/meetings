@@ -73,8 +73,12 @@
     <div id="lista" aria-live="polite"></div>
 
     <section class="paso" aria-labelledby="t-altas">
-      <div class="paso__cab"><h2 class="paso__t" id="t-altas">Clientes de Turnos</h2></div>
-      <p class="paso__nota">Las altas llegan desde la página de gracias. «Marcar pagada» y «Activar» le mandan su correo al cliente y un aviso a Zima Black. «Cancelar alta» o «Dar de baja» solo avisan a Zima Black.</p>
+      <div class="paso__cab"><h2 class="paso__t" id="t-altas">Clientes de Turnos</h2>
+        <div class="pestanas" role="group" aria-label="Qué clientes ver">
+          <button class="btn btn--chico" type="button" data-altas="vigentes" aria-pressed="true">En curso</button>
+          <button class="btn btn--chico" type="button" data-altas="canceladas" aria-pressed="false">Canceladas</button>
+        </div></div>
+      <p class="paso__nota">Las altas llegan desde la página de gracias. «Marcar pagada» y «Activar» le mandan su correo al cliente y un aviso a Zima Black. «Cancelar alta» o «Dar de baja» solo avisan a Zima Black, y el cliente pasa a «Canceladas».</p>
       <p class="aviso aviso--error" id="aviso-altas" role="alert" hidden></p>
       <div id="altas" aria-live="polite"></div>
     </section>

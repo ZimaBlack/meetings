@@ -267,13 +267,18 @@ function tarjetaAlta(a) {
   return t;
 }
 
+let verAltas = 'vigentes'; // las canceladas quedan aparte, detrás del botón «Canceladas»
 async function cargarAltas() {
   const caja = $('#altas');
   caja.replaceChildren(el('p', { className: 'cargando', textContent: 'Cargando clientes' }));
   try {
-    const filas = await llamar('turnos_admin_altas');
+    const todas = await llamar('turnos_admin_altas');
+    const canceladas = todas.filter((a) => a.estado === 'cancelada');
+    const filas = verAltas === 'canceladas' ? canceladas : todas.filter((a) => a.estado !== 'cancelada');
+    const bc = document.querySelector('[data-altas="canceladas"]');
+    if (bc) bc.textContent = canceladas.length ? `Canceladas (${canceladas.length})` : 'Canceladas';
     caja.replaceChildren();
-    if (!filas.length) { caja.append(el('p', { className: 'vacio', textContent: 'Todavía no hay altas.' })); return; }
+    if (!filas.length) { caja.append(el('p', { className: 'vacio', textContent: verAltas === 'canceladas' ? 'No hay clientes cancelados.' : (todas.length ? 'No hay clientes en curso.' : 'Todavía no hay altas.') })); return; }
     filas.forEach((a) => caja.append(tarjetaAlta(a)));
   } catch (e) {
     caja.replaceChildren();
@@ -311,6 +316,9 @@ if (!configurado) {
   $('#salir').addEventListener('click', salir);
   $('#form-bloqueo').addEventListener('submit', bloquear);
   $('#bloq-dia').min = hoyLocal();
+  for (const b of document.querySelectorAll('[data-altas]')) {
+    b.addEventListener('click', () => { verAltas = b.dataset.altas; document.querySelectorAll('[data-altas]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); cargarAltas(); });
+  }
   for (const b of document.querySelectorAll('[data-ver]')) {
     b.addEventListener('click', () => { ver = b.dataset.ver; document.querySelectorAll('[data-ver]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); cargarReservas(); });
   }
