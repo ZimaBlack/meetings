@@ -32,6 +32,13 @@ const CONFIG = {
   FIRMA: 'Pablo\nZMA BLK',
   WHATSAPP: '261 471-2481',
   PAGO_PUESTA: 'https://mpago.la/2kpsPoD',
+  // Links de suscripción de Mercado Pago (plan y meses). Se mandan cuando la página está lista:
+  // el abono empieza a correr recién ahí. Los de 12 meses: 11 cobros, sin prueba gratis.
+  SUSCRIPCIONES: {
+    esencial: { 6: 'https://mpago.la/13htX8v', 12: 'https://mpago.la/2rK2kFx' },
+    estilo: { 6: 'https://mpago.la/2xsrtiS', 12: 'https://mpago.la/1zdcYsT' },
+    full: { 6: 'https://mpago.la/2CZMj4N', 12: 'https://mpago.la/1XtJ8QJ' },
+  },
   PUESTA_MONTO: '$250.000',
   DEMO: 'https://zimablack.github.io/portfolio/turnos/demo/',
   // Datos para transferir la puesta en marcha (alias o CBU). Vacío = se le pide que responda el correo.
@@ -175,11 +182,10 @@ function altaNueva(c) {
 
   enviar(c.correo, `Bienvenido a Turnos, ${c.salon}: próximos pasos`,
     `Hola, ${c.nombre}:\n\n` +
-    `Su suscripción quedó registrada. Gracias por sumarse.\n\n` +
+    `Recibimos sus datos. Gracias por elegirnos.\n\n` +
     `Plan: ${p.nombre} · ${c.meses} meses\n` +
-    `Abono: ${p.mensual} por mes\n` +
+    `Abono: ${p.mensual} por mes, desde que su página esté lista\n` +
     `Funciones premium: ${p.premium ? 'incluidas' : 'no incluidas'}\n\n` +
-    `Para dejar su página de turnos funcionando faltan tres pasos:\n\n` +
     `1. Pagar la puesta en marcha\n` +
     `Monto: ${CONFIG.PUESTA_MONTO} (precio para los primeros 10)\n` +
     `Cómo paga: ${MEDIOS[c.medio]}\n` +
@@ -187,8 +193,8 @@ function altaNueva(c) {
     instruccionPago(c.medio) + `\n` +
     `2. Enviarnos el material del salón\n` +
     `Logo, colores, servicios, horarios y equipo. Le llega la lista en un correo aparte.\n\n` +
-    `3. Revisar su página\n` +
-    `Con el pago y el material, la dejamos lista en ${dias} días hábiles y le avisamos para que la vea.\n\n` +
+    `3. Revisar su página y activar la suscripción\n` +
+    `Con el pago y el material, la dejamos lista en ${dias} días hábiles. Ahí le mandamos el link de la suscripción: el abono empieza a correr recién entonces.\n\n` +
     (p.premium ? '' : `» Si más adelante quiere las funciones premium, puede pasar a Estilo o Full.\n\n`) +
     `Cualquier duda, responda este correo o escríbanos por WhatsApp al ${CONFIG.WHATSAPP}.\n\n` +
     CONFIG.FIRMA);
@@ -218,8 +224,8 @@ function altaPagada(c) {
     `Si todavía no nos lo mandó (logo, colores, servicios, horarios y equipo), responda este correo con los links.\n\n` +
     `2. Armado\n` +
     `Con todo el material, la página queda lista en ${dias} días hábiles.\n\n` +
-    `3. Revisión\n` +
-    `Le avisamos por correo para que la vea antes de compartirla.\n\n` +
+    `3. Revisión y suscripción\n` +
+    `Le avisamos por correo para que la vea, con el link para activar la suscripción. El abono empieza a correr recién ahí.\n\n` +
     CONFIG.FIRMA);
   avisar(`Puesta en marcha paga: ${c.salon}`, detalleAlta({ ...c, vence: null }) + `\n\nCuando la página esté lista, marcala como activa en el portal con su link.`, c.correo);
 }
@@ -227,19 +233,21 @@ function altaPagada(c) {
 function altaActiva(c) {
   const p = PLANES[c.plan];
   if (!p) return;
+  const susc = (CONFIG.SUSCRIPCIONES[c.plan] || {})[c.meses];
   enviar(c.correo, `La página de turnos de ${c.salon} está lista`,
     `Hola, ${c.nombre}:\n\n` +
-    `Su página de turnos ya está funcionando.\n` +
-    (c.enlace ? `${c.enlace}\n\n` : `Le pasamos el link por WhatsApp.\n\n`) +
+    `Su página de turnos está lista. Revísela y, si está todo bien, active la suscripción para abrirla a sus clientes.\n\n` +
+    `1. Revise su página\n` +
+    (c.enlace ? `${c.enlace}\n` : `Le pasamos el link por WhatsApp.\n`) + `\n` +
+    `2. Active la suscripción\n` +
     `Plan: ${p.nombre} · ${c.meses} meses\n` +
-    `Funciones premium: ${p.premium ? 'activadas' : 'no incluidas en su plan'}\n` +
-    `Abono: ${p.mensual} por mes, por Mercado Pago\n\n` +
-    `Funciones activadas:\n` + p.funciones.map((f) => `- ${f}`).join('\n') + `\n\n` +
-    `1. Comparta el link\n` +
-    `En su Instagram y en sus respuestas de WhatsApp, para que sus clientes reserven solos.\n\n` +
-    `2. Entre a su panel\n` +
-    `El acceso al panel del salón se lo pasamos por WhatsApp.\n\n` +
-    (p.premium ? '' : `» Si quiere sumar las funciones premium, responda este correo.\n\n`) +
+    `Abono: ${p.mensual} por mes, por Mercado Pago\n` +
+    (c.meses === 12 ? `Cobros: 11, el mes 12 es bonificado\n` : `Cobros: 6\n`) +
+    (susc ? `${susc}\n` : `Le pasamos el link por WhatsApp.\n`) + `\n` +
+    `3. Comparta el link\n` +
+    `En su Instagram y en sus respuestas de WhatsApp, para que sus clientes reserven solos. El acceso al panel del salón se lo pasamos por WhatsApp.\n\n` +
+    `Funciones activadas en su plan:\n` + p.funciones.map((f) => `- ${f}`).join('\n') + `\n\n` +
+    (p.premium ? `» Funciones premium: activadas.\n\n` : `» Si quiere sumar las funciones premium, responda este correo.\n\n`) +
     CONFIG.FIRMA);
   avisar(`Activado: ${c.salon} · ${p.nombre} · premium ${p.premium ? 'sí' : 'no'}`, detalleAlta({ ...c, vence: null }) + (c.enlace ? `\nPágina: ${c.enlace}` : ''), c.correo);
 }
@@ -342,13 +350,14 @@ function enviar(para, asunto, cuerpo) {
 const ESTILO = {
   LOGO: 'https://zimablack.github.io/portfolio/correo/firma-zma-blk.png',
   WEB: 'https://zimablack.github.io/portfolio/turnos/',
-  fondo: '#f5f0e8', papel: '#fffdf9', tinta: '#141414', suave: '#6b665e', linea: '#e0d8ca', acento: '#e8502f',
+  fondo: '#f2f2f2', papel: '#ffffff', tinta: '#111111', suave: '#6e6e6e', linea: '#e2e2e2', gris: '#f6f6f6',
   letra: "'Nunito Sans', Helvetica, Arial, sans-serif",
 };
 
 function etiquetaBoton(url) {
   if (url === CONFIG.PAGO_PUESTA) return 'Pagar la puesta en marcha';
   if (url === CONFIG.DEMO) return 'Probar la reserva';
+  if (Object.values(CONFIG.SUSCRIPCIONES).some((p) => Object.values(p).includes(url))) return 'Activar la suscripción';
   if (/meet\.google\.com/.test(url)) return 'Entrar a la videollamada';
   if (/calendar\.google\.com/.test(url)) return 'Ver en el calendario';
   return 'Abrir la página';
@@ -368,21 +377,25 @@ function plantilla(asunto, cuerpo, interno) {
   const txt = `margin:0 0 14px 0;${F}font-size:16px;line-height:1.6;color:${E.tinta};`;
   const esDato = (x) => /^[A-ZÁÉÍÓÚÑ¿][^:]{0,24}: \S/.test(x) && !/^https?:/.test(x);
   const esLink = (x) => /^https:\/\/\S+$/.test(x);
-  const boton = (u) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 16px 0;"><tr><td style="border-radius:999px;background:${E.tinta};">` +
-    `<a href="${u}" style="display:inline-block;padding:14px 26px;${F}font-size:14px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#ffffff;text-decoration:none;">${escapar(etiquetaBoton(u))}</a></td></tr></table>`;
-  const datos = (filas) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px 0;background:${E.fondo};border-left:4px solid ${E.acento};border-radius:12px;">` +
-    filas.map((x, i) => { const k = x.indexOf(': '); return `<tr><td style="padding:${i ? 4 : 14}px 16px ${i === filas.length - 1 ? 14 : 4}px 16px;${F}font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:${E.suave};white-space:nowrap;" valign="top">${escapar(x.slice(0, k))}</td>` +
-      `<td style="padding:${i ? 4 : 14}px 16px ${i === filas.length - 1 ? 14 : 4}px 0;${F}font-size:15px;font-weight:700;line-height:1.45;color:${E.tinta};">${enlazar(x.slice(k + 2))}</td></tr>`; }).join('') + `</table>`;
-  const lista = (items) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px 0;">` +
-    items.map((x) => `<tr><td valign="top" style="padding:2px 10px 8px 0;${F}font-size:14px;color:${E.acento};">&#10003;</td><td style="padding:0 0 8px 0;${F}font-size:15px;line-height:1.5;color:${E.tinta};">${enlazar(x)}</td></tr>`).join('') + `</table>`;
+  const card = (inner, extra) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 14px 0;background:${E.papel};border:1px solid ${E.linea};border-radius:14px;${extra || ''}"><tr><td style="padding:18px 20px;">${inner}</td></tr></table>`;
+  const boton = (u) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 4px 0;"><tr><td style="border-radius:999px;background:${E.tinta};">` +
+    `<a href="${u}" style="display:inline-block;padding:13px 24px;${F}font-size:13px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#ffffff;text-decoration:none;">${escapar(etiquetaBoton(u))}</a></td></tr></table>`;
+  const datos = (filas) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 10px 0;">` +
+    filas.map((x, i) => { const k = x.indexOf(': ');
+      const borde = i ? `border-top:1px solid ${E.linea};` : '';
+      return `<tr><td valign="top" style="${borde}padding:10px 12px 10px 0;${F}font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:${E.suave};white-space:nowrap;">${escapar(x.slice(0, k))}</td>` +
+        `<td style="${borde}padding:10px 0;${F}font-size:15px;font-weight:700;line-height:1.45;color:${E.tinta};text-align:right;">${enlazar(x.slice(k + 2))}</td></tr>`; }).join('') + `</table>`;
+  const lista = (items) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 10px 0;">` +
+    items.map((x, i) => `<tr><td style="${i ? `border-top:1px solid ${E.linea};` : ''}padding:9px 0;${F}font-size:15px;line-height:1.5;color:${E.tinta};">${enlazar(x)}</td></tr>`).join('') + `</table>`;
 
-  // Arma el contenido de un bloque (un párrafo del texto): datos, lista, botón o texto
-  function contenido(renglones) {
+  // Contenido de un bloque: datos (filas con líneas finas), lista, botón o texto
+  function contenido(renglones, dentro) {
     let out = '', par = [], dat = [], lis = [];
+    const p = dentro ? `margin:0 0 10px 0;${F}font-size:15px;line-height:1.6;color:${E.tinta};` : txt;
     const cerrar = () => {
-      if (par.length) { out += `<p style="${txt}">${par.map(enlazar).join('<br>')}</p>`; par = []; }
-      if (dat.length) { out += datos(dat); dat = []; }
-      if (lis.length) { out += lista(lis); lis = []; }
+      if (par.length) { out += `<p style="${p}">${par.map(enlazar).join('<br>')}</p>`; par = []; }
+      if (dat.length) { out += dentro ? datos(dat) : card(datos(dat)); dat = []; }
+      if (lis.length) { out += dentro ? lista(lis) : card(lista(lis)); lis = []; }
     };
     for (const r of renglones) {
       const x = r.trim();
@@ -398,38 +411,44 @@ function plantilla(asunto, cuerpo, interno) {
 
   const firma = CONFIG.FIRMA.trim();
   let html = '';
-  for (const bloque of String(cuerpo).replace(/\r/g, '').split(/\n{2,}/)) {
-    const t = bloque.trim();
+  const bloques = String(cuerpo).replace(/\r/g, '').split(/\n{2,}/);
+  for (let i = 0; i < bloques.length; i++) {
+    const t = bloques[i].trim();
     if (!t || t === firma) continue;
     const renglones = t.split('\n');
     const paso = renglones[0].match(/^(\d+)\. (.+)$/);
     if (paso && !interno) {
-      html += `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 14px 0;border:1px solid ${E.linea};border-radius:16px;background:#ffffff;"><tr>` +
-        `<td width="44" valign="top" style="padding:18px 0 0 18px;"><div style="width:30px;height:30px;line-height:30px;border-radius:50%;background:${E.acento};color:#ffffff;text-align:center;${F}font-size:15px;font-weight:800;">${paso[1]}</div></td>` +
-        `<td valign="top" style="padding:20px 18px 6px 12px;"><div style="${F}font-size:17px;font-weight:800;line-height:1.3;color:${E.tinta};margin:0 0 10px 0;">${escapar(paso[2])}</div>${contenido(renglones.slice(1))}</td></tr></table>`;
+      html += card(
+        `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 12px 0;"><tr>` +
+        `<td valign="top" style="${F}font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:${E.suave};padding:0 0 6px 0;">Paso ${paso[1]}</td></tr>` +
+        `<tr><td style="${F}font-size:18px;font-weight:800;line-height:1.3;color:${E.tinta};padding:0 0 12px 0;border-bottom:1px solid ${E.linea};">${escapar(paso[2])}</td></tr></table>` +
+        contenido(renglones.slice(1), true));
     } else if (/^» /.test(t)) {
-      html += `<p style="margin:0 0 16px 0;padding:12px 16px;border-radius:12px;background:${E.fondo};${F}font-size:14px;line-height:1.55;color:${E.tinta};">${enlazar(t.slice(2)).replace(/\n/g, '<br>')}</p>`;
+      html += `<p style="margin:0 0 14px 0;padding:14px 18px;border-radius:14px;background:${E.gris};${F}font-size:14px;line-height:1.55;color:${E.tinta};">${enlazar(t.slice(2)).replace(/\n/g, '<br>')}</p>`;
+    } else if (/:$/.test(renglones[0]) && renglones.slice(1).every((x) => /^- /.test(x.trim())) && renglones.length > 1) {
+      // Un título con su lista: una card con el título arriba
+      html += card(`<div style="${F}font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:${E.suave};padding:0 0 4px 0;">${escapar(renglones[0].replace(/:$/, ''))}</div>` +
+        lista(renglones.slice(1).map((x) => x.trim().slice(2))));
     } else {
-      html += contenido(renglones);
+      html += contenido(renglones, false);
     }
   }
 
   const etiqueta = interno ? 'Aviso interno' : 'Turnos';
   const pie = interno
     ? `Aviso automático para Zima Black. Respondé este correo para contestarle al cliente.`
-    : `<b style="color:${E.tinta};">${escapar(firma).replace(/\n/g, '<br>')}</b><br><a href="${E.WEB}" style="color:${E.suave};text-decoration:underline;">zimablack.github.io/portfolio/turnos</a> · WhatsApp ${escapar(CONFIG.WHATSAPP)}`;
+    : `<span style="color:${E.tinta};font-weight:800;">${escapar(firma).replace(/\n/g, '<br>')}</span><br><a href="${E.WEB}" style="color:${E.suave};text-decoration:underline;">zimablack.github.io/portfolio/turnos</a> · WhatsApp ${escapar(CONFIG.WHATSAPP)}`;
   return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapar(asunto)}</title></head>` +
     `<body style="margin:0;padding:0;background:${E.fondo};">` +
-    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${E.fondo};"><tr><td align="center" style="padding:28px 12px;">` +
-    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background:${E.papel};border:1px solid ${E.linea};border-radius:20px;">` +
-    `<tr><td style="padding:26px 26px 0 26px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>` +
-    `<td valign="middle"><img src="${E.LOGO}" width="56" height="41" alt="ZMA BLK" style="display:block;border:0;"></td>` +
-    `<td valign="middle" align="right"><span style="display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid ${interno ? E.acento : E.linea};${F}font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:${interno ? E.acento : E.suave};">${etiqueta}</span></td>` +
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${E.fondo};"><tr><td align="center" style="padding:24px 12px;">` +
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">` +
+    `<tr><td style="padding:8px 4px 16px 4px;border-bottom:1px solid ${E.tinta};"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>` +
+    `<td valign="middle"><img src="${E.LOGO}" width="52" height="38" alt="ZMA BLK" style="display:block;border:0;"></td>` +
+    `<td valign="middle" align="right" style="${F}font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:${E.tinta};">${etiqueta}</td>` +
     `</tr></table></td></tr>` +
-    `<tr><td style="padding:22px 26px 0 26px;"><div style="height:3px;width:40px;background:${E.acento};border-radius:2px;"></div></td></tr>` +
-    `<tr><td style="padding:16px 26px 6px 26px;${F}font-size:22px;line-height:1.3;font-weight:800;color:${E.tinta};">${escapar(asunto)}</td></tr>` +
-    `<tr><td style="padding:14px 26px 6px 26px;">${html}</td></tr>` +
-    `<tr><td style="padding:0 26px 26px 26px;"><div style="border-top:1px solid ${E.linea};padding-top:18px;${F}font-size:13px;line-height:1.6;color:${E.suave};">${pie}</div></td></tr>` +
+    `<tr><td style="padding:22px 4px 14px 4px;${F}font-size:22px;line-height:1.3;font-weight:800;color:${E.tinta};">${escapar(asunto)}</td></tr>` +
+    `<tr><td style="padding:0;">${html}</td></tr>` +
+    `<tr><td style="padding:16px 4px 8px 4px;border-top:1px solid ${E.linea};${F}font-size:13px;line-height:1.6;color:${E.suave};">${pie}</td></tr>` +
     `</table></td></tr></table></body></html>`;
 }
 
