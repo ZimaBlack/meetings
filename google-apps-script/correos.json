@@ -1,0 +1,70 @@
+{
+  "nota": "Textos de los correos que recibe el salón. El script de Google lee este archivo (tarda hasta 15 minutos en tomar un cambio). Solo texto: los {{nombre}} se completan solos, una línea que empieza con \"- \" es una lista, \"1. Título\" abre un paso en una card, \"» \" es un recuadro gris, y un link solo en su renglón es un botón.",
+  "correos": {
+    "consulta": {
+      "asunto": "Recibimos su consulta, {{nombre}}",
+      "cuerpo": "Hola, {{nombre}}:\n\nRecibimos su consulta por el sistema de turnos para {{local}}. Le respondemos dentro de las próximas 24 horas hábiles, por este correo{{o_whatsapp}}.\n\n» Su consulta: «{{consulta}}»\n\nMientras tanto, puede probar cómo reserva un cliente:\n{{demo}}\n\n{{firma}}"
+    },
+    "reunion": {
+      "asunto": "Reunión confirmada · {{cuando}}",
+      "cuerpo": "Hola, {{nombre}}:\n\nSu reunión quedó confirmada.\n\nDía: {{cuando}} (hora de Mendoza)\nDuración: 30 minutos\nDónde: videollamada de Google Meet\n\n{{meet}}» También le llega la invitación del calendario, para agendarla con un toque.\n\nSi necesita cambiarla o tiene alguna pregunta, responda este correo o escríbanos por WhatsApp al {{whatsapp}}.\n\n{{firma}}"
+    },
+    "bienvenida": {
+      "asunto": "Bienvenido a Turnos, {{salon}}",
+      "cuerpo": "Hola, {{nombre}}:\n\nRecibimos sus datos. Para empezar falta un solo paso: pagar la puesta en marcha.\n\n1. Pague la puesta en marcha\nMonto: {{monto}}\nCómo: {{como}}\nPlazo: hasta el {{vence}}\n{{pago}}\n» Todavía no es la suscripción. El abono de {{mensual}} por mes empieza recién cuando su página esté lista y usted la apruebe.\n\nDespués del pago:\n- Nos manda el material y el nombre de su dominio\n- Armamos su página en {{dias}} días hábiles\n- La revisa y activa la suscripción\n\nCualquier duda, responda este correo o escríbanos por WhatsApp al {{whatsapp}}.\n\n{{firma}}"
+    },
+    "pagada": {
+      "asunto": "Recibimos su pago, {{salon}}: ahora, el material",
+      "cuerpo": "Hola, {{nombre}}:\n\nRecibimos el pago de la puesta en marcha. Para armar su página necesitamos dos cosas.\n\n1. El material del salón\n{{material}}\nResponda este correo con los links o mándelos por WhatsApp al {{whatsapp}}.\n\n2. Su dominio\nSi ya tiene uno (por ejemplo susalon.com.ar), mándenos el nombre y lo conectamos.\nSi no, mándenos dos o tres nombres. Le pasamos los pasos para registrarlo a nombre del salón en NIC Argentina, con la clave fiscal del titular.\n\n» Con todo eso, su página queda lista en {{dias}} días hábiles. Ahí le mandamos el link para activar la suscripción.\n\n{{firma}}"
+    },
+    "activa": {
+      "asunto": "La página de turnos de {{salon}} está lista",
+      "cuerpo": "Hola, {{nombre}}:\n\nSu página de turnos está lista. Revísela y, si está todo bien, active la suscripción para abrirla a sus clientes.\n\n1. Revise su página\n{{pagina}}\n\n2. Active la suscripción\nPlan: {{plan}} · {{meses}} meses\nAbono: {{mensual}} por mes\nCobros: {{cobros}}\n{{suscripcion}}\n\n3. Compártala\nEn su Instagram y en WhatsApp, para que sus clientes reserven solos. El acceso al panel del salón se lo pasamos por WhatsApp.\n\n{{firma}}"
+    },
+    "recordatorio": {
+      "asunto": "Recordatorio: puesta en marcha de {{salon}}",
+      "cuerpo": "Hola, {{nombre}}:\n\nEl plazo para pagar la puesta en marcha vence pronto. Con ese pago reserva su lugar y empezamos a armar su página.\n\n1. Pague la puesta en marcha\nMonto: {{monto}}\nCómo: {{como}}\nPlazo: hasta el {{vence}}\n{{pago}}\n» Si ya la pagó, responda este correo con el comprobante y lo dejamos registrado.\n\n{{firma}}"
+    }
+  },
+  "material": {
+    "esencial": [
+      "Logo: en buena calidad, PNG o PDF",
+      "Marca: su Instagram o el material gráfico que tenga",
+      "Servicios: nombre, duración y precio",
+      "Horarios: días y franjas en que toman turnos",
+      "Equipo: cada profesional y qué servicios hace"
+    ],
+    "estilo": [
+      "Logo: en buena calidad, PNG o PDF",
+      "Marca: su Instagram o el material gráfico que tenga",
+      "Servicios: nombre, duración y precio",
+      "Horarios: días y franjas en que toman turnos",
+      "Equipo: cada profesional y qué servicios hace",
+      "Fotos: del salón y del equipo",
+      "Promociones: las que quiera mostrar (las redactamos nosotros)"
+    ],
+    "full": [
+      "Logo: en buena calidad, PNG o PDF",
+      "Marca: su Instagram o el material gráfico que tenga",
+      "Servicios: nombre, duración y precio",
+      "Horarios: días y franjas en que toman turnos",
+      "Equipo: cada profesional y qué servicios hace",
+      "Fotos: del salón y del equipo",
+      "Promociones: las que quiera mostrar (las redactamos nosotros)",
+      "Clientes: su lista actual, si la tiene",
+      "Productos: los que vende, con precio y una foto"
+    ]
+  },
+  "iconos": {
+    "Logo": "◆︎",
+    "Marca": "◐︎",
+    "Servicios": "✂︎",
+    "Horarios": "◷︎",
+    "Equipo": "☺︎",
+    "Fotos": "▣︎",
+    "Promociones": "✦︎",
+    "Clientes": "☰︎",
+    "Productos": "◫︎",
+    "Dominio": "@"
+  }
+}

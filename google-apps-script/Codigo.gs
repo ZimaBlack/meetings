@@ -43,6 +43,9 @@ const CONFIG = {
   DEMO: 'https://zimablack.github.io/portfolio/turnos/demo/',
   // Datos para transferir la puesta en marcha (alias o CBU). Vacío = se le pide que responda el correo.
   DATOS_TRANSFERENCIA: '',
+  // Textos de los correos al cliente: el script los lee de este archivo del repositorio (solo texto, nunca código).
+  // Cambiar un correo = editar ese archivo. Si no se puede leer, usa los textos de abajo (TEXTOS).
+  TEXTOS_URL: 'https://raw.githubusercontent.com/ZimaBlack/meetings/main/google-apps-script/correos.json',
 };
 
 const PLANES = {
@@ -76,10 +79,10 @@ PLANES.full.material = PLANES.estilo.material.concat([
 
 // Íconos del pedido de material (símbolos de texto en blanco y negro, no emoji de color)
 const ICONOS = {
-  Logo: '&#9670;&#xFE0E;', Marca: '&#9680;&#xFE0E;', Servicios: '&#9986;&#xFE0E;', Horarios: '&#9719;&#xFE0E;',
-  Equipo: '&#9786;&#xFE0E;', Fotos: '&#9635;&#xFE0E;', Promociones: '&#10022;&#xFE0E;',
-  Clientes: '&#9776;&#xFE0E;', Productos: '&#9707;&#xFE0E;', Dominio: '@',
-};
+  Logo: '\u25C6\uFE0E', Marca: '\u25D0\uFE0E', Servicios: '\u2702\uFE0E', Horarios: '\u25F7\uFE0E',
+  Equipo: '\u263A\uFE0E', Fotos: '\u25A3\uFE0E', Promociones: '\u2726\uFE0E',
+  Clientes: '\u2630\uFE0E', Productos: '\u25EB\uFE0E', Dominio: '@',
+}
 
 const MEDIOS = {
   tarjeta: 'con tarjeta, débito o dinero en Mercado Pago',
@@ -87,6 +90,68 @@ const MEDIOS = {
   efectivo: 'en efectivo (Pago Fácil o Rapipago)',
   transferencia: 'por transferencia',
 };
+
+// ─── Textos de los correos al cliente ─────────────────────────────────────────
+// Respaldo: los mismos textos que google-apps-script/correos.json. Los {{nombre}} se completan con los datos.
+const TEXTOS = {
+  consulta: {
+    asunto: 'Recibimos su consulta, {{nombre}}',
+    cuerpo: 'Hola, {{nombre}}:\n\nRecibimos su consulta por el sistema de turnos para {{local}}. Le respondemos dentro de las próximas 24 horas hábiles, por este correo{{o_whatsapp}}.\n\n» Su consulta: «{{consulta}}»\n\nMientras tanto, puede probar cómo reserva un cliente:\n{{demo}}\n\n{{firma}}',
+  },
+  reunion: {
+    asunto: 'Reunión confirmada · {{cuando}}',
+    cuerpo: 'Hola, {{nombre}}:\n\nSu reunión quedó confirmada.\n\nDía: {{cuando}} (hora de Mendoza)\nDuración: 30 minutos\nDónde: videollamada de Google Meet\n\n{{meet}}» También le llega la invitación del calendario, para agendarla con un toque.\n\nSi necesita cambiarla o tiene alguna pregunta, responda este correo o escríbanos por WhatsApp al {{whatsapp}}.\n\n{{firma}}',
+  },
+  bienvenida: {
+    asunto: 'Bienvenido a Turnos, {{salon}}',
+    cuerpo: 'Hola, {{nombre}}:\n\nRecibimos sus datos. Para empezar falta un solo paso: pagar la puesta en marcha.\n\n1. Pague la puesta en marcha\nMonto: {{monto}}\nCómo: {{como}}\nPlazo: hasta el {{vence}}\n{{pago}}\n» Todavía no es la suscripción. El abono de {{mensual}} por mes empieza recién cuando su página esté lista y usted la apruebe.\n\nDespués del pago:\n- Nos manda el material y el nombre de su dominio\n- Armamos su página en {{dias}} días hábiles\n- La revisa y activa la suscripción\n\nCualquier duda, responda este correo o escríbanos por WhatsApp al {{whatsapp}}.\n\n{{firma}}',
+  },
+  pagada: {
+    asunto: 'Recibimos su pago, {{salon}}: ahora, el material',
+    cuerpo: 'Hola, {{nombre}}:\n\nRecibimos el pago de la puesta en marcha. Para armar su página necesitamos dos cosas.\n\n1. El material del salón\n{{material}}\nResponda este correo con los links o mándelos por WhatsApp al {{whatsapp}}.\n\n2. Su dominio\nSi ya tiene uno (por ejemplo susalon.com.ar), mándenos el nombre y lo conectamos.\nSi no, mándenos dos o tres nombres. Le pasamos los pasos para registrarlo a nombre del salón en NIC Argentina, con la clave fiscal del titular.\n\n» Con todo eso, su página queda lista en {{dias}} días hábiles. Ahí le mandamos el link para activar la suscripción.\n\n{{firma}}',
+  },
+  activa: {
+    asunto: 'La página de turnos de {{salon}} está lista',
+    cuerpo: 'Hola, {{nombre}}:\n\nSu página de turnos está lista. Revísela y, si está todo bien, active la suscripción para abrirla a sus clientes.\n\n1. Revise su página\n{{pagina}}\n\n2. Active la suscripción\nPlan: {{plan}} · {{meses}} meses\nAbono: {{mensual}} por mes\nCobros: {{cobros}}\n{{suscripcion}}\n\n3. Compártala\nEn su Instagram y en WhatsApp, para que sus clientes reserven solos. El acceso al panel del salón se lo pasamos por WhatsApp.\n\n{{firma}}',
+  },
+  recordatorio: {
+    asunto: 'Recordatorio: puesta en marcha de {{salon}}',
+    cuerpo: 'Hola, {{nombre}}:\n\nEl plazo para pagar la puesta en marcha vence pronto. Con ese pago reserva su lugar y empezamos a armar su página.\n\n1. Pague la puesta en marcha\nMonto: {{monto}}\nCómo: {{como}}\nPlazo: hasta el {{vence}}\n{{pago}}\n» Si ya la pagó, responda este correo con el comprobante y lo dejamos registrado.\n\n{{firma}}',
+  },
+};
+
+// Lee correos.json del repositorio (con caché de 10 minutos). Solo se usan textos: nada del archivo se ejecuta.
+function textosRemotos() {
+  const cache = CacheService.getScriptCache();
+  let t = cache.get('textos-correos');
+  if (!t && CONFIG.TEXTOS_URL) {
+    try {
+      const r = UrlFetchApp.fetch(CONFIG.TEXTOS_URL, { muteHttpExceptions: true, followRedirects: true });
+      if (r.getResponseCode() === 200) { t = r.getContentText(); JSON.parse(t); cache.put('textos-correos', t, 600); }
+      else console.log(`No se pudo leer correos.json (${r.getResponseCode()}): se usan los textos del script.`);
+    } catch (e) { console.log(`correos.json no se pudo usar (${e}): se usan los textos del script.`); t = null; }
+  }
+  try { const j = t ? JSON.parse(t) : {}; return j && typeof j === 'object' ? j : {}; } catch (e) { return {}; }
+}
+const esTexto = (x, max) => typeof x === 'string' && x.length <= max;
+
+// Asunto y cuerpo de un correo, con los {{datos}} completados. Si el archivo trae algo raro, usa el respaldo.
+function texto(clave, datos) {
+  const r = (textosRemotos().correos || {})[clave];
+  const t = r && esTexto(r.asunto, 300) && esTexto(r.cuerpo, 20000) ? r : TEXTOS[clave];
+  const llenar = (x) => x.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in datos ? String(datos[k]) : ''));
+  return { asunto: llenar(t.asunto).replace(/\s+/g, ' ').trim(), cuerpo: llenar(t.cuerpo) };
+}
+
+// Lista de material de cada plan e íconos: del archivo si son listas de textos válidas.
+function materialDe(plan) {
+  const m = (textosRemotos().material || {})[plan];
+  return Array.isArray(m) && m.length && m.length <= 30 && m.every((x) => esTexto(x, 300)) ? m : (PLANES[plan] || PLANES.esencial).material;
+}
+function iconos() {
+  const i = textosRemotos().iconos;
+  return i && typeof i === 'object' && Object.values(i).every((x) => esTexto(x, 6)) ? i : ICONOS;
+}
 
 // ─── Avisos que llegan desde Supabase ─────────────────────────────────────────
 function doPost(e) {
@@ -139,16 +204,8 @@ function reservaNueva(r) {
   avisar(`Nueva reunión: ${r.negocio || r.nombre} · ${cuando}`,
     `${detalleReunion(r)}\n\n${meet ? 'Meet: ' + meet + '\n' : ''}Calendario: ${evento.htmlLink}\n`, r.correo);
 
-  enviar(r.correo, `Reunión confirmada · ${cuando}`,
-    `Hola, ${r.nombre}:\n\n` +
-    `Su reunión quedó confirmada.\n\n` +
-    `Día: ${cuando} (hora de Mendoza)\n` +
-    `Duración: 30 minutos\n` +
-    `Dónde: videollamada de Google Meet\n\n` +
-    (meet ? `${meet}\n\n` : '') +
-    `» También le llega la invitación del calendario, para agendarla con un toque.\n\n` +
-    `Si necesita cambiarla o tiene alguna pregunta, responda este correo o escríbanos por WhatsApp al ${CONFIG.WHATSAPP}.\n\n` +
-    CONFIG.FIRMA);
+  const t = texto('reunion', { nombre: r.nombre, cuando, meet: meet ? meet + '\n\n' : '', whatsapp: CONFIG.WHATSAPP, firma: CONFIG.FIRMA });
+  enviar(r.correo, t.asunto, t.cuerpo);
 }
 
 function reservaCancelada(r) {
@@ -165,13 +222,9 @@ function buscarEvento(reservaId) {
 
 // ─── Consultas de la landing ──────────────────────────────────────────────────
 function consultaNueva(c) {
-  enviar(c.correo, `Recibimos su consulta, ${c.nombre}`,
-    `Hola, ${c.nombre}:\n\n` +
-    `Recibimos su consulta por el sistema de turnos para ${c.local}. Le respondemos dentro de las próximas 24 horas hábiles, por este correo` +
-    (c.telefono ? ' o por WhatsApp' : '') + `.\n\n` +
-    `» Su consulta: «${c.consulta}»\n\n` +
-    `Mientras tanto, puede probar cómo reserva un cliente:\n${CONFIG.DEMO}\n\n` +
-    CONFIG.FIRMA);
+  const t = texto('consulta', { nombre: c.nombre, local: c.local, consulta: c.consulta, o_whatsapp: c.telefono ? ' o por WhatsApp' : '',
+    demo: CONFIG.DEMO, firma: CONFIG.FIRMA });
+  enviar(c.correo, t.asunto, t.cuerpo);
 
   avisar(`Nueva consulta: ${c.local} · ${c.nombre}`,
     [`Nombre: ${c.nombre}`, `Local: ${c.local}`, `Correo: ${c.correo}`, c.telefono ? `WhatsApp: ${c.telefono}` : null,
@@ -188,21 +241,9 @@ function altaNueva(c) {
 
   // Un solo correo al dar el alta: lo único que tiene que hacer ahora es pagar la puesta en marcha.
   // El pedido de material y dominio va con la confirmación del pago (altaPagada).
-  enviar(c.correo, `Bienvenido a Turnos, ${c.salon}`,
-    `Hola, ${c.nombre}:\n\n` +
-    `Recibimos sus datos. Para empezar falta un solo paso: pagar la puesta en marcha.\n\n` +
-    `1. Pague la puesta en marcha\n` +
-    `Monto: ${CONFIG.PUESTA_MONTO}\n` +
-    `Cómo: ${MEDIOS[c.medio]}\n` +
-    `Plazo: hasta el ${vence}\n` +
-    instruccionPago(c.medio) + `\n` +
-    `» Todavía no es la suscripción. El abono de ${p.mensual} por mes empieza recién cuando su página esté lista y usted la apruebe.\n\n` +
-    `Después del pago:\n` +
-    `- Nos manda el material y el nombre de su dominio\n` +
-    `- Armamos su página en ${dias} días hábiles\n` +
-    `- La revisa y activa la suscripción\n\n` +
-    `Cualquier duda, responda este correo o escríbanos por WhatsApp al ${CONFIG.WHATSAPP}.\n\n` +
-    CONFIG.FIRMA);
+  const t = texto('bienvenida', { nombre: c.nombre, salon: c.salon, monto: CONFIG.PUESTA_MONTO, como: MEDIOS[c.medio], vence,
+    pago: instruccionPago(c.medio), mensual: p.mensual, dias, whatsapp: CONFIG.WHATSAPP, firma: CONFIG.FIRMA });
+  enviar(c.correo, t.asunto, t.cuerpo);
 
   avisar(`Nueva alta: ${c.salon} · ${p.nombre} ${c.meses} meses`,
     detalleAlta(c) + `\n\nSe le mandó la bienvenida con el pago de la puesta en marcha. Cuando la cobres, marcala como pagada en el portal: ahí le llega el pedido de material y dominio.`,
@@ -212,17 +253,9 @@ function altaNueva(c) {
 function altaPagada(c) {
   const p = PLANES[c.plan] || PLANES.esencial;
   const dias = c.dias_armado || 5;
-  enviar(c.correo, `Recibimos su pago, ${c.salon}: ahora, el material`,
-    `Hola, ${c.nombre}:\n\n` +
-    `Recibimos el pago de la puesta en marcha. Para armar su página necesitamos dos cosas.\n\n` +
-    `1. El material del salón\n` +
-    p.material.map((m) => `- ${m}`).join('\n') + `\n` +
-    `Responda este correo con los links o mándelos por WhatsApp al ${CONFIG.WHATSAPP}.\n\n` +
-    `2. Su dominio\n` +
-    `Si ya tiene uno (por ejemplo susalon.com.ar), mándenos el nombre y lo conectamos.\n` +
-    `Si no, mándenos dos o tres nombres. Le pasamos los pasos para registrarlo a nombre del salón en NIC Argentina, con la clave fiscal del titular.\n\n` +
-    `» Con todo eso, su página queda lista en ${dias} días hábiles. Ahí le mandamos el link para activar la suscripción.\n\n` +
-    CONFIG.FIRMA);
+  const t = texto('pagada', { nombre: c.nombre, salon: c.salon, material: materialDe(PLANES[c.plan] ? c.plan : 'esencial').map((m) => `- ${m}`).join('\n'),
+    dias, whatsapp: CONFIG.WHATSAPP, firma: CONFIG.FIRMA });
+  enviar(c.correo, t.asunto, t.cuerpo);
   avisar(`Puesta en marcha paga: ${c.salon}`, detalleAlta({ ...c, vence: null }) + `\n\nSe le pidió el material y el dominio. Cuando la página esté lista, marcala como activa en el portal con su link.`, c.correo);
 }
 
@@ -230,19 +263,10 @@ function altaActiva(c) {
   const p = PLANES[c.plan];
   if (!p) return;
   const susc = (CONFIG.SUSCRIPCIONES[c.plan] || {})[c.meses];
-  enviar(c.correo, `La página de turnos de ${c.salon} está lista`,
-    `Hola, ${c.nombre}:\n\n` +
-    `Su página de turnos está lista. Revísela y, si está todo bien, active la suscripción para abrirla a sus clientes.\n\n` +
-    `1. Revise su página\n` +
-    (c.enlace ? `${c.enlace}\n` : `Le pasamos el link por WhatsApp.\n`) + `\n` +
-    `2. Active la suscripción\n` +
-    `Plan: ${p.nombre} · ${c.meses} meses\n` +
-    `Abono: ${p.mensual} por mes\n` +
-    (c.meses === 12 ? `Cobros: 11, el mes 12 es bonificado\n` : `Cobros: 6\n`) +
-    (susc ? `${susc}\n` : `Le pasamos el link por WhatsApp.\n`) + `\n` +
-    `3. Compártala\n` +
-    `En su Instagram y en WhatsApp, para que sus clientes reserven solos. El acceso al panel del salón se lo pasamos por WhatsApp.\n\n` +
-    CONFIG.FIRMA);
+  const t = texto('activa', { nombre: c.nombre, salon: c.salon, pagina: c.enlace || 'Le pasamos el link por WhatsApp.',
+    plan: p.nombre, meses: c.meses, mensual: p.mensual, cobros: c.meses === 12 ? '11, el mes 12 es bonificado' : '6',
+    suscripcion: susc || 'Le pasamos el link por WhatsApp.', firma: CONFIG.FIRMA });
+  enviar(c.correo, t.asunto, t.cuerpo);
   avisar(`Activado: ${c.salon} · ${p.nombre} · premium ${p.premium ? 'sí' : 'no'}`, detalleAlta({ ...c, vence: null }) + (c.enlace ? `\nPágina: ${c.enlace}` : ''), c.correo);
 }
 
@@ -264,16 +288,9 @@ function recordarPagos() {
 
 function recordarPago(c) {
   const vence = fechaLarga(c.vence);
-  enviar(c.correo, `Recordatorio: puesta en marcha de ${c.salon}`,
-    `Hola, ${c.nombre}:\n\n` +
-    `El plazo para pagar la puesta en marcha vence pronto. Con ese pago reserva su lugar y empezamos a armar su página.\n\n` +
-    `1. Pague la puesta en marcha\n` +
-    `Monto: ${CONFIG.PUESTA_MONTO}\n` +
-    `Cómo: ${MEDIOS[c.medio] || c.medio}\n` +
-    `Plazo: hasta el ${vence}\n` +
-    instruccionPago(c.medio) + `\n` +
-    `» Si ya la pagó, responda este correo con el comprobante y lo dejamos registrado.\n\n` +
-    CONFIG.FIRMA);
+  const t = texto('recordatorio', { nombre: c.nombre, salon: c.salon, monto: CONFIG.PUESTA_MONTO, como: MEDIOS[c.medio] || c.medio, vence,
+    pago: instruccionPago(c.medio), firma: CONFIG.FIRMA });
+  enviar(c.correo, t.asunto, t.cuerpo);
   avisar(`Puesta en marcha sin pagar: ${c.salon}, vence ${vence}`, detalleAlta(c) + `\n\nSe le mandó el recordatorio.`, c.correo);
 }
 
@@ -387,10 +404,10 @@ function plantilla(asunto, cuerpo, interno) {
         `<td style="${borde}padding:10px 0;${F}font-size:15px;font-weight:700;line-height:1.45;color:${E.tinta};text-align:right;">${enlazar(x.slice(k + 2))}</td></tr>`; }).join('') + `</table>`;
   // Un renglón de lista con ícono si empieza con una palabra de ICONOS ("Logo: ..."): ícono, nombre en negrita y detalle
   const renglon = (x, borde) => {
-    const k = x.indexOf(': '), ic = k > 0 ? ICONOS[x.slice(0, k)] : null;
+    const k = x.indexOf(': '), ic = k > 0 ? iconos()[x.slice(0, k)] : null;
     if (!ic) return `<tr><td colspan="2" style="${borde}padding:9px 0;${F}font-size:15px;line-height:1.5;color:${E.tinta};">${enlazar(x)}</td></tr>`;
     return `<tr><td width="40" valign="top" style="${borde}padding:10px 12px 10px 0;">` +
-      `<div style="width:30px;height:30px;line-height:30px;border:1px solid ${E.tinta};border-radius:999px;text-align:center;${F}font-size:14px;font-weight:800;color:${E.tinta};">${ic}</div></td>` +
+      `<div style="width:30px;height:30px;line-height:30px;border:1px solid ${E.tinta};border-radius:999px;text-align:center;${F}font-size:14px;font-weight:800;color:${E.tinta};">${escapar(ic)}</div></td>` +
       `<td valign="top" style="${borde}padding:10px 0;${F}font-size:15px;line-height:1.45;color:${E.tinta};"><b>${escapar(x.slice(0, k))}</b><br><span style="color:${E.suave};">${enlazar(x.slice(k + 2))}</span></td></tr>`;
   };
   const lista = (items) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 10px 0;">` +
