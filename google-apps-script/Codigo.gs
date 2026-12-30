@@ -49,11 +49,11 @@ const PLANES = {
   esencial: {
     nombre: 'Esencial', mensual: '$50.000', premium: false,
     funciones: ['Página de turnos y agenda del equipo', 'Su nombre, su logo y colores base', 'Servicios, horarios y equipo cargados'],
-    material: ['Logo: un link a la imagen en buena calidad (Google Drive, Dropbox o el que use), en PNG con fondo transparente o en PDF si lo tiene.',
-      'Colores: los de su marca, o una foto o su Instagram para tomarlos de ahí.',
-      'Servicios: nombre, duración y precio de cada uno.',
-      'Horarios: días y franjas en que toman turnos.',
-      'Equipo: nombre de cada profesional y qué servicios hace.'],
+    material: ['Logo: en buena calidad, PNG o PDF',
+      'Colores: los de su marca, o su Instagram para tomarlos de ahí',
+      'Servicios: nombre, duración y precio',
+      'Horarios: días y franjas en que toman turnos',
+      'Equipo: cada profesional y qué servicios hace'],
   },
   estilo: {
     nombre: 'Estilo', mensual: '$70.000', premium: true,
@@ -68,12 +68,12 @@ const PLANES = {
   },
 };
 PLANES.estilo.material = PLANES.esencial.material.concat([
-  'Tipografía: si su marca usa una en particular, el nombre o el archivo.',
-  'Fotos: del salón y del equipo, en una carpeta compartida.',
-  'Promociones: las que quiera mostrar al empezar (las redactamos nosotros).']);
+  'Tipografía: el nombre, si su marca usa una',
+  'Fotos: del salón y del equipo',
+  'Promociones: las que quiera mostrar (las redactamos nosotros)']);
 PLANES.full.material = PLANES.estilo.material.concat([
-  'Clientes: si ya tiene una lista (planilla o agenda), un link para cargarla.',
-  'Productos: los que quiere vender con la reserva, con precio y una foto de cada uno.']);
+  'Clientes: su lista actual, si la tiene',
+  'Productos: los que vende, con precio y una foto']);
 
 const MEDIOS = {
   tarjeta: 'con tarjeta, débito o dinero en Mercado Pago',
@@ -169,7 +169,7 @@ function consultaNueva(c) {
 
   avisar(`Nueva consulta: ${c.local} · ${c.nombre}`,
     [`Nombre: ${c.nombre}`, `Local: ${c.local}`, `Correo: ${c.correo}`, c.telefono ? `WhatsApp: ${c.telefono}` : null,
-      c.origen ? `Vino de: ${c.origen}` : null, `\n${c.consulta}`, `\nRespondé este correo para contestarle.`].filter(Boolean).join('\n'),
+      c.origen ? `Vino de: ${c.origen}` : null, `\n${c.consulta}`].filter(Boolean).join('\n'),
     c.correo);
 }
 
@@ -180,59 +180,44 @@ function altaNueva(c) {
   const vence = fechaLarga(c.vence);
   const dias = c.dias_armado || 5;
 
-  enviar(c.correo, `Bienvenido a Turnos, ${c.salon}: próximos pasos`,
+  // Un solo correo al dar el alta: lo único que tiene que hacer ahora es pagar la puesta en marcha.
+  // El pedido de material y dominio va con la confirmación del pago (altaPagada).
+  enviar(c.correo, `Bienvenido a Turnos, ${c.salon}`,
     `Hola, ${c.nombre}:\n\n` +
-    `Recibimos sus datos. Gracias por elegirnos.\n\n` +
-    `Plan: ${p.nombre} · ${c.meses} meses\n` +
-    `Abono: ${p.mensual} por mes, desde que su página esté lista\n` +
-    `Funciones premium: ${p.premium ? 'incluidas' : 'no incluidas'}\n\n` +
-    `1. Pagar la puesta en marcha\n` +
-    `Monto: ${CONFIG.PUESTA_MONTO} (precio para los primeros 10)\n` +
-    `Cómo paga: ${MEDIOS[c.medio]}\n` +
+    `Recibimos sus datos. Para empezar falta un solo paso: pagar la puesta en marcha.\n\n` +
+    `1. Pague la puesta en marcha\n` +
+    `Monto: ${CONFIG.PUESTA_MONTO}\n` +
+    `Cómo: ${MEDIOS[c.medio]}\n` +
     `Plazo: hasta el ${vence}\n` +
     instruccionPago(c.medio) + `\n` +
-    `2. Enviarnos el material del salón\n` +
-    `Logo, colores, servicios, horarios y equipo. Le llega la lista en un correo aparte.\n\n` +
-    `3. Registrar el dominio de su página\n` +
-    `El dominio (por ejemplo susalon.com.ar) queda a nombre del salón. Si ya tiene uno, respóndanos con el nombre y lo conectamos. Si no, se registra en NIC Argentina con la clave fiscal del titular (nivel 2 o más), mientras armamos su marca. Le mandamos los pasos y elegimos juntos el nombre más conveniente.\n\n` +
-    `4. Revisar su página y activar la suscripción\n` +
-    `Con el pago, el material y el dominio, la dejamos lista en ${dias} días hábiles. Ahí le mandamos el link de la suscripción: el abono empieza a correr recién entonces.\n\n` +
-    (p.premium ? '' : `» Si más adelante quiere las funciones premium, puede pasar a Estilo o Full.\n\n`) +
+    `» Todavía no es la suscripción. El abono de ${p.mensual} por mes empieza recién cuando su página esté lista y usted la apruebe.\n\n` +
+    `Después del pago:\n` +
+    `- Nos manda el material y el nombre de su dominio\n` +
+    `- Armamos su página en ${dias} días hábiles\n` +
+    `- La revisa y activa la suscripción\n\n` +
     `Cualquier duda, responda este correo o escríbanos por WhatsApp al ${CONFIG.WHATSAPP}.\n\n` +
     CONFIG.FIRMA);
 
-  enviar(c.correo, `Material para armar la página de ${c.salon}`,
-    `Hola, ${c.nombre}:\n\n` +
-    `Para armar su página con la estética del salón necesitamos:\n\n` +
-    p.material.map((m) => `- ${m}`).join('\n') + `\n\n` +
-    `Dominio:\n` +
-    `- Si ya tiene uno, el nombre (por ejemplo susalon.com.ar).\n` +
-    `- Si no tiene, dos o tres nombres que le gusten: le decimos cuál conviene y cómo registrarlo en NIC Argentina con su clave fiscal.\n\n` +
-    `» Puede responder este correo con los links o mandarlos por WhatsApp al ${CONFIG.WHATSAPP}.\n\n` +
-    `Con el material completo, el dominio y la puesta en marcha paga, su página queda lista en ${dias} días hábiles.\n\n` +
-    CONFIG.FIRMA);
-
   avisar(`Nueva alta: ${c.salon} · ${p.nombre} ${c.meses} meses`,
-    detalleAlta(c) + `\n\nSe le mandó la bienvenida y el pedido de material. Cuando cobres la puesta en marcha, marcala como pagada en el portal.`,
+    detalleAlta(c) + `\n\nSe le mandó la bienvenida con el pago de la puesta en marcha. Cuando la cobres, marcala como pagada en el portal: ahí le llega el pedido de material y dominio.`,
     c.correo);
 }
 
 function altaPagada(c) {
-  const p = PLANES[c.plan] || { nombre: c.plan };
+  const p = PLANES[c.plan] || PLANES.esencial;
   const dias = c.dias_armado || 5;
-  enviar(c.correo, `Recibimos su pago, ${c.salon}`,
+  enviar(c.correo, `Recibimos su pago, ${c.salon}: ahora, el material`,
     `Hola, ${c.nombre}:\n\n` +
-    `Recibimos el pago de la puesta en marcha. Ya empezamos a armar su página.\n\n` +
-    `Pago recibido: ${CONFIG.PUESTA_MONTO}\n` +
-    `Plan: ${p.nombre} · ${c.meses} meses\n\n` +
-    `1. Material y dominio\n` +
-    `Si todavía no nos los mandó (logo, colores, servicios, horarios, equipo y el nombre de su dominio), responda este correo con los links.\n\n` +
-    `2. Armado\n` +
-    `Con todo el material, la página queda lista en ${dias} días hábiles.\n\n` +
-    `3. Revisión y suscripción\n` +
-    `Le avisamos por correo para que la vea, con el link para activar la suscripción. El abono empieza a correr recién ahí.\n\n` +
+    `Recibimos el pago de la puesta en marcha. Para armar su página necesitamos dos cosas.\n\n` +
+    `1. El material del salón\n` +
+    p.material.map((m) => `- ${m}`).join('\n') + `\n` +
+    `Responda este correo con los links o mándelos por WhatsApp al ${CONFIG.WHATSAPP}.\n\n` +
+    `2. Su dominio\n` +
+    `Si ya tiene uno (por ejemplo susalon.com.ar), mándenos el nombre y lo conectamos.\n` +
+    `Si no, mándenos dos o tres nombres. Le pasamos los pasos para registrarlo a nombre del salón en NIC Argentina, con la clave fiscal del titular.\n\n` +
+    `» Con todo eso, su página queda lista en ${dias} días hábiles. Ahí le mandamos el link para activar la suscripción.\n\n` +
     CONFIG.FIRMA);
-  avisar(`Puesta en marcha paga: ${c.salon}`, detalleAlta({ ...c, vence: null }) + `\n\nCuando la página esté lista, marcala como activa en el portal con su link.`, c.correo);
+  avisar(`Puesta en marcha paga: ${c.salon}`, detalleAlta({ ...c, vence: null }) + `\n\nSe le pidió el material y el dominio. Cuando la página esté lista, marcala como activa en el portal con su link.`, c.correo);
 }
 
 function altaActiva(c) {
@@ -246,13 +231,11 @@ function altaActiva(c) {
     (c.enlace ? `${c.enlace}\n` : `Le pasamos el link por WhatsApp.\n`) + `\n` +
     `2. Active la suscripción\n` +
     `Plan: ${p.nombre} · ${c.meses} meses\n` +
-    `Abono: ${p.mensual} por mes, por Mercado Pago\n` +
+    `Abono: ${p.mensual} por mes\n` +
     (c.meses === 12 ? `Cobros: 11, el mes 12 es bonificado\n` : `Cobros: 6\n`) +
     (susc ? `${susc}\n` : `Le pasamos el link por WhatsApp.\n`) + `\n` +
-    `3. Comparta el link\n` +
-    `En su Instagram y en sus respuestas de WhatsApp, para que sus clientes reserven solos. El acceso al panel del salón se lo pasamos por WhatsApp.\n\n` +
-    `Funciones activadas en su plan:\n` + p.funciones.map((f) => `- ${f}`).join('\n') + `\n\n` +
-    (p.premium ? `» Funciones premium: activadas.\n\n` : `» Si quiere sumar las funciones premium, responda este correo.\n\n`) +
+    `3. Compártala\n` +
+    `En su Instagram y en WhatsApp, para que sus clientes reserven solos. El acceso al panel del salón se lo pasamos por WhatsApp.\n\n` +
     CONFIG.FIRMA);
   avisar(`Activado: ${c.salon} · ${p.nombre} · premium ${p.premium ? 'sí' : 'no'}`, detalleAlta({ ...c, vence: null }) + (c.enlace ? `\nPágina: ${c.enlace}` : ''), c.correo);
 }
@@ -277,10 +260,11 @@ function recordarPago(c) {
   const vence = fechaLarga(c.vence);
   enviar(c.correo, `Recordatorio: puesta en marcha de ${c.salon}`,
     `Hola, ${c.nombre}:\n\n` +
-    `Le recordamos que el plazo para pagar la puesta en marcha vence pronto. Con ese pago reservamos su lugar entre los primeros 10 clientes y empezamos a armar su página.\n\n` +
+    `El plazo para pagar la puesta en marcha vence pronto. Con ese pago reserva su lugar y empezamos a armar su página.\n\n` +
+    `1. Pague la puesta en marcha\n` +
     `Monto: ${CONFIG.PUESTA_MONTO}\n` +
-    `Cómo paga: ${MEDIOS[c.medio] || c.medio}\n` +
-    `Vence: el ${vence}\n\n` +
+    `Cómo: ${MEDIOS[c.medio] || c.medio}\n` +
+    `Plazo: hasta el ${vence}\n` +
     instruccionPago(c.medio) + `\n` +
     `» Si ya la pagó, responda este correo con el comprobante y lo dejamos registrado.\n\n` +
     CONFIG.FIRMA);
@@ -290,15 +274,14 @@ function recordarPago(c) {
 function instruccionPago(medio) {
   if (medio === 'transferencia') {
     return CONFIG.DATOS_TRANSFERENCIA
-      ? `Datos para transferir:\n${CONFIG.DATOS_TRANSFERENCIA}\nCuando transfiera, responda este correo con el comprobante.\n`
+      ? `Datos para transferir: ${CONFIG.DATOS_TRANSFERENCIA}\nCuando transfiera, responda este correo con el comprobante.\n`
       : `Responda este correo y le pasamos los datos para transferir.\n`;
   }
-  if (medio === 'efectivo') return `En este link elige pagar en efectivo y le da el cupón para Pago Fácil o Rapipago:\n${CONFIG.PAGO_PUESTA}\n`;
-  if (medio === 'cuotas') return `En este link elige la tarjeta y la cantidad de cuotas:\n${CONFIG.PAGO_PUESTA}\n`;
-  return `Puede pagarla acá:\n${CONFIG.PAGO_PUESTA}\n`;
+  if (medio === 'efectivo') return `En el link elija pagar en efectivo: le da el cupón para Pago Fácil o Rapipago.\n${CONFIG.PAGO_PUESTA}\n`;
+  if (medio === 'cuotas') return `En el link elija la tarjeta y las cuotas.\n${CONFIG.PAGO_PUESTA}\n`;
+  return `${CONFIG.PAGO_PUESTA}\n`;
 }
 
-// ─── Horarios ocupados → Supabase (cada 15 minutos) ──────────────────────────
 function sincronizarCalendario() {
   const desde = new Date();
   const hasta = new Date(desde.getTime() + CONFIG.DIAS_ADELANTE * 864e5);
@@ -441,7 +424,7 @@ function plantilla(asunto, cuerpo, interno) {
 
   const etiqueta = interno ? 'Aviso interno' : 'Turnos';
   const pie = interno
-    ? `Aviso automático para Zima Black. Respondé este correo para contestarle al cliente.`
+    ? `Aviso automático para Zima Black.`
     : `<span style="color:${E.tinta};font-weight:800;">${escapar(firma).replace(/\n/g, '<br>')}</span><br><a href="${E.WEB}" style="color:${E.suave};text-decoration:underline;">zimablack.github.io/portfolio/turnos</a> · WhatsApp ${escapar(CONFIG.WHATSAPP)}`;
   return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapar(asunto)}</title></head>` +
     `<body style="margin:0;padding:0;background:${E.fondo};">` +
