@@ -50,7 +50,7 @@ const PLANES = {
     nombre: 'Esencial', mensual: '$50.000', premium: false,
     funciones: ['Página de turnos y agenda del equipo', 'Su nombre, su logo y colores base', 'Servicios, horarios y equipo cargados'],
     material: ['Logo: en buena calidad, PNG o PDF',
-      'Colores: los de su marca, o su Instagram para tomarlos de ahí',
+      'Marca: su Instagram o el material gráfico que tenga',
       'Servicios: nombre, duración y precio',
       'Horarios: días y franjas en que toman turnos',
       'Equipo: cada profesional y qué servicios hace'],
@@ -68,12 +68,18 @@ const PLANES = {
   },
 };
 PLANES.estilo.material = PLANES.esencial.material.concat([
-  'Tipografía: el nombre, si su marca usa una',
   'Fotos: del salón y del equipo',
   'Promociones: las que quiera mostrar (las redactamos nosotros)']);
 PLANES.full.material = PLANES.estilo.material.concat([
   'Clientes: su lista actual, si la tiene',
   'Productos: los que vende, con precio y una foto']);
+
+// Íconos del pedido de material (símbolos de texto en blanco y negro, no emoji de color)
+const ICONOS = {
+  Logo: '&#9670;&#xFE0E;', Marca: '&#9680;&#xFE0E;', Servicios: '&#9986;&#xFE0E;', Horarios: '&#9719;&#xFE0E;',
+  Equipo: '&#9786;&#xFE0E;', Fotos: '&#9635;&#xFE0E;', Promociones: '&#10022;&#xFE0E;',
+  Clientes: '&#9776;&#xFE0E;', Productos: '&#9707;&#xFE0E;', Dominio: '@',
+};
 
 const MEDIOS = {
   tarjeta: 'con tarjeta, débito o dinero en Mercado Pago',
@@ -379,8 +385,16 @@ function plantilla(asunto, cuerpo, interno) {
       const borde = i ? `border-top:1px solid ${E.linea};` : '';
       return `<tr><td valign="top" style="${borde}padding:10px 12px 10px 0;${F}font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:${E.suave};white-space:nowrap;">${escapar(x.slice(0, k))}</td>` +
         `<td style="${borde}padding:10px 0;${F}font-size:15px;font-weight:700;line-height:1.45;color:${E.tinta};text-align:right;">${enlazar(x.slice(k + 2))}</td></tr>`; }).join('') + `</table>`;
+  // Un renglón de lista con ícono si empieza con una palabra de ICONOS ("Logo: ..."): ícono, nombre en negrita y detalle
+  const renglon = (x, borde) => {
+    const k = x.indexOf(': '), ic = k > 0 ? ICONOS[x.slice(0, k)] : null;
+    if (!ic) return `<tr><td colspan="2" style="${borde}padding:9px 0;${F}font-size:15px;line-height:1.5;color:${E.tinta};">${enlazar(x)}</td></tr>`;
+    return `<tr><td width="40" valign="top" style="${borde}padding:10px 12px 10px 0;">` +
+      `<div style="width:30px;height:30px;line-height:30px;border:1px solid ${E.tinta};border-radius:999px;text-align:center;${F}font-size:14px;font-weight:800;color:${E.tinta};">${ic}</div></td>` +
+      `<td valign="top" style="${borde}padding:10px 0;${F}font-size:15px;line-height:1.45;color:${E.tinta};"><b>${escapar(x.slice(0, k))}</b><br><span style="color:${E.suave};">${enlazar(x.slice(k + 2))}</span></td></tr>`;
+  };
   const lista = (items) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 10px 0;">` +
-    items.map((x, i) => `<tr><td style="${i ? `border-top:1px solid ${E.linea};` : ''}padding:9px 0;${F}font-size:15px;line-height:1.5;color:${E.tinta};">${enlazar(x)}</td></tr>`).join('') + `</table>`;
+    items.map((x, i) => renglon(x, i ? `border-top:1px solid ${E.linea};` : '')).join('') + `</table>`;
 
   // Contenido de un bloque: datos (filas con líneas finas), lista, botón o texto
   function contenido(renglones, dentro) {
