@@ -193,8 +193,10 @@ function altaNueva(c) {
     instruccionPago(c.medio) + `\n` +
     `2. Enviarnos el material del salón\n` +
     `Logo, colores, servicios, horarios y equipo. Le llega la lista en un correo aparte.\n\n` +
-    `3. Revisar su página y activar la suscripción\n` +
-    `Con el pago y el material, la dejamos lista en ${dias} días hábiles. Ahí le mandamos el link de la suscripción: el abono empieza a correr recién entonces.\n\n` +
+    `3. Registrar el dominio de su página\n` +
+    `El dominio (por ejemplo susalon.com.ar) queda a nombre del salón. Si ya tiene uno, respóndanos con el nombre y lo conectamos. Si no, se registra en NIC Argentina con la clave fiscal del titular (nivel 2 o más), mientras armamos su marca. Le mandamos los pasos y elegimos juntos el nombre más conveniente.\n\n` +
+    `4. Revisar su página y activar la suscripción\n` +
+    `Con el pago, el material y el dominio, la dejamos lista en ${dias} días hábiles. Ahí le mandamos el link de la suscripción: el abono empieza a correr recién entonces.\n\n` +
     (p.premium ? '' : `» Si más adelante quiere las funciones premium, puede pasar a Estilo o Full.\n\n`) +
     `Cualquier duda, responda este correo o escríbanos por WhatsApp al ${CONFIG.WHATSAPP}.\n\n` +
     CONFIG.FIRMA);
@@ -203,8 +205,11 @@ function altaNueva(c) {
     `Hola, ${c.nombre}:\n\n` +
     `Para armar su página con la estética del salón necesitamos:\n\n` +
     p.material.map((m) => `- ${m}`).join('\n') + `\n\n` +
+    `Dominio:\n` +
+    `- Si ya tiene uno, el nombre (por ejemplo susalon.com.ar).\n` +
+    `- Si no tiene, dos o tres nombres que le gusten: le decimos cuál conviene y cómo registrarlo en NIC Argentina con su clave fiscal.\n\n` +
     `» Puede responder este correo con los links o mandarlos por WhatsApp al ${CONFIG.WHATSAPP}.\n\n` +
-    `Con el material completo y la puesta en marcha paga, su página queda lista en ${dias} días hábiles.\n\n` +
+    `Con el material completo, el dominio y la puesta en marcha paga, su página queda lista en ${dias} días hábiles.\n\n` +
     CONFIG.FIRMA);
 
   avisar(`Nueva alta: ${c.salon} · ${p.nombre} ${c.meses} meses`,
@@ -220,8 +225,8 @@ function altaPagada(c) {
     `Recibimos el pago de la puesta en marcha. Ya empezamos a armar su página.\n\n` +
     `Pago recibido: ${CONFIG.PUESTA_MONTO}\n` +
     `Plan: ${p.nombre} · ${c.meses} meses\n\n` +
-    `1. Material\n` +
-    `Si todavía no nos lo mandó (logo, colores, servicios, horarios y equipo), responda este correo con los links.\n\n` +
+    `1. Material y dominio\n` +
+    `Si todavía no nos los mandó (logo, colores, servicios, horarios, equipo y el nombre de su dominio), responda este correo con los links.\n\n` +
     `2. Armado\n` +
     `Con todo el material, la página queda lista en ${dias} días hábiles.\n\n` +
     `3. Revisión y suscripción\n` +
