@@ -223,7 +223,7 @@ begin
   return query
     with u as (
       update reunion.altas x set recordada = now()
-       where x.estado = 'pendiente_pago' and x.recordada is null and x.vence - interval '24 hours' <= now()
+       where x.estado = 'pendiente_pago' and x.recordada is null and x.vence > now() and x.vence - interval '24 hours' <= now()
       returning x.*)
     select jsonb_build_object('id', u.id, 'nombre', u.nombre, 'salon', u.salon, 'correo', u.correo,
                               'telefono', u.telefono, 'plan', u.plan, 'meses', u.meses, 'medio', u.medio,
