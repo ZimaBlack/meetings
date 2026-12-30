@@ -356,7 +356,13 @@ function escapar(t) {
 }
 
 function enlazar(t) {
-  return escapar(t).replace(/https:\/\/[^\s<]+/g, (u) => `<a href="${u}" style="color:${ESTILO.tinta};text-decoration:underline;">${u}</a>`);
+  const wa = escapar(CONFIG.WHATSAPP);
+  return escapar(t).replace(/https:\/\/[^\s<]+/g, (u) => `<a href="${u}" style="color:${ESTILO.tinta};text-decoration:underline;">${u}</a>`)
+    .split(wa).join(`<a href="${linkWhatsApp()}" style="color:${ESTILO.tinta};text-decoration:underline;">${wa}</a>`);
+}
+// El número de WhatsApp como link (wa.me): 261 471-2481 -> 5492614712481
+function linkWhatsApp() {
+  return 'https://wa.me/549' + String(CONFIG.WHATSAPP).replace(/\D/g, '');
 }
 
 function plantilla(asunto, cuerpo, interno) {
@@ -424,8 +430,8 @@ function plantilla(asunto, cuerpo, interno) {
 
   const etiqueta = interno ? 'Aviso interno' : 'Turnos';
   const pie = interno
-    ? `Aviso automático para Zima Black.`
-    : `<span style="color:${E.tinta};font-weight:800;">${escapar(firma).replace(/\n/g, '<br>')}</span><br><a href="${E.WEB}" style="color:${E.suave};text-decoration:underline;">zimablack.github.io/portfolio/turnos</a> · WhatsApp ${escapar(CONFIG.WHATSAPP)}`;
+    ? `Aviso automático para Zima Black · <a href="https://zimablack.github.io/meetings/portal/" style="color:${E.tinta};font-weight:800;text-decoration:underline;">Abrir el portal</a>`
+    : `<span style="color:${E.tinta};font-weight:800;">${escapar(firma).replace(/\n/g, '<br>')}</span><br><a href="${E.WEB}" style="color:${E.suave};text-decoration:underline;">zimablack.github.io/portfolio/turnos</a> · WhatsApp <a href="${linkWhatsApp()}" style="color:${E.suave};text-decoration:underline;">${escapar(CONFIG.WHATSAPP)}</a>`;
   return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapar(asunto)}</title></head>` +
     `<body style="margin:0;padding:0;background:${E.fondo};">` +
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${E.fondo};"><tr><td align="center" style="padding:24px 12px;">` +
